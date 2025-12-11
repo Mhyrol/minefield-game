@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>In-Game Confirmation Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+        }
+        
+        button {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            margin: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+        
+        button.danger {
+            background: linear-gradient(45deg, #f44336, #d32f2f);
+        }
+        
+        button.warning {
+            background: linear-gradient(45deg, #ff9800, #f57c00);
+        }
+        
+        .test-section {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+
+        .modal-content {
+            background-color: #1a1a1a;
+            margin: 15% auto;
+            padding: 0;
+            border: 2px solid #333;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 400px;
+            color: #ffffff;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid #444;
+            background: linear-gradient(45deg, #2c3e50, #34495e);
+            border-radius: 8px 8px 0 0;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            color: white;
+        }
+
+        .modal-body {
+            padding: 20px;
+            background-color: #1a1a1a;
+            text-align: center;
+        }
+
+        .confirm-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #95a5a6, #7f8c8d);
+        }
+        
+        /* Notification Styles */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            z-index: 2000;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.3s ease;
+            max-width: 300px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: linear-gradient(45deg, #2ecc71, #27ae60);
+        }
+
+        .notification.error {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+        }
+
+        .notification.info {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+        }
+        
+        .status-display {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #3498db;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 In-Game Confirmation System Test</h1>
+        <p>Testing the new in-game confirmation dialogs and notifications instead of browser alerts.</p>
+        
+        <div class="test-section">
+            <h3>📋 Test Controls</h3>
+            <button onclick="testEndChallenge()" class="danger">🛑 Test End Challenge</button>
+            <button onclick="testChallengeBlocked()" class="warning">🚫 Test Challenge Blocked</button>
+            <button onclick="testSuccessNotification()">✅ Test Success Notification</button>
+            <button onclick="testErrorNotification()">❌ Test Error Notification</button>
+            <button onclick="testInfoNotification()">ℹ️ Test Info Notification</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>📊 Test Results</h3>
+            <div class="status-display" id="test-status">
+                Ready for testing
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>✅ Expected Behavior</h3>
+            <ul>
+                <li><strong>End Challenge:</strong> Shows in-game confirmation dialog with custom styling</li>
+                <li><strong>Challenge Blocked:</strong> Shows error notification in top-right corner</li>
+                <li><strong>Notifications:</strong> Slide in from right, auto-dismiss after 3-4 seconds</li>
+                <li><strong>No Browser Dialogs:</strong> All confirmations should be styled and in-game</li>
+            </ul>
+        </div>
+    </div>
+    
+    <!-- Confirmation Modal -->
+    <div id="confirm-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="confirm-title">⚠️ Confirm Action</h2>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-message">Are you sure you want to proceed?</p>
+                <div class="confirm-buttons">
+                    <button class="btn btn-danger" id="confirm-yes">Yes</button>
+                    <button class="btn btn-secondary" id="confirm-no">No</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notification Container -->
+    <div id="notification-container"></div>
+    
+    <script>
+        // Copy the exact functions from the main game
+        window.showConfirm = function(title, message, onConfirm, onCancel) {
+            console.log('showConfirm called:', title, message);
+            
+            const modal = document.getElementById('confirm-modal');
+            const titleEl = document.getElementById('confirm-title');
+            const messageEl = document.getElementById('confirm-message');
+            const yesBtn = document.getElementById('confirm-yes');
+            const noBtn = document.getElementById('confirm-no');
+            
+            if (titleEl) titleEl.textContent = title;
+            if (messageEl) messageEl.textContent = message;
+            
+            // Remove any existing event listeners
+            const newYesBtn = yesBtn.cloneNode(true);
+            const newNoBtn = noBtn.cloneNode(true);
+            yesBtn.parentNode.replaceChild(newYesBtn, yesBtn);
+            noBtn.parentNode.replaceChild(newNoBtn, noBtn);
+            
+            // Add new event listeners
+            newYesBtn.addEventListener('click', () => {
+                modal.style.display = 'none';
+                if (onConfirm) onConfirm();
+            });
+            
+            newNoBtn.addEventListener('click', () => {
+                modal.style.display = 'none';
+                if (onCancel) onCancel();
+            });
+            
+            // Show modal
+            modal.style.display = 'block';
+            
+            // Close on outside click
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                    if (onCancel) onCancel();
+                }
+            });
+        };
+        
+        window.showNotification = function(message, type = 'info', duration = 3000) {
+            let container = document.getElementById('notification-container');
+            
+            // Create container if it doesn't exist
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'notification-container';
+                container.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    z-index: 2000;
+                    pointer-events: none;
+                `;
+                document.body.appendChild(container);
+            }
+            
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            
+            container.appendChild(notification);
+            
+            // Trigger animation
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 10);
+            
+            // Remove after duration
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, duration);
+        };
+        
+        function updateStatus(message) {
+            document.getElementById('test-status').textContent = message;
+        }
+        
+        // Test functions
+        function testEndChallenge() {
+            updateStatus('Testing end challenge confirmation...');
+            window.showConfirm(
+                '🛑 End Challenge',
+                'Are you sure you want to end the current challenge? This will count as a failure.',
+                function() {
+                    updateStatus('✅ Challenge ended (confirmed)');
+                    window.showNotification('Challenge ended successfully', 'info');
+                },
+                function() {
+                    updateStatus('❌ Challenge end cancelled');
+                    window.showNotification('Challenge end cancelled', 'info');
+                }
+            );
+        }
+        
+        function testChallengeBlocked() {
+            updateStatus('Testing challenge blocked notification...');
+            window.showNotification('A challenge is already active! End the current challenge first.', 'error', 4000);
+        }
+        
+        function testSuccessNotification() {
+            updateStatus('Testing success notification...');
+            window.showNotification('Operation completed successfully!', 'success');
+        }
+        
+        function testErrorNotification() {
+            updateStatus('Testing error notification...');
+            window.showNotification('Something went wrong!', 'error');
+        }
+        
+        function testInfoNotification() {
+            updateStatus('Testing info notification...');
+            window.showNotification('This is an informational message', 'info');
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateStatus('In-game confirmation system ready for testing');
+        });
+    </script>
+</body>
+</html>

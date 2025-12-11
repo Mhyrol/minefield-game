@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Difficulty Stats Fix - Test Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f0f0f0;
+        }
+        .test-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .test-step {
+            margin: 10px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-left: 4px solid #007bff;
+            border-radius: 4px;
+        }
+        .test-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .success {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .info {
+            color: #17a2b8;
+            font-weight: bold;
+        }
+        #game-frame {
+            width: 100%;
+            height: 800px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+        }
+        .debug-output {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin-top: 10px;
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 Custom Difficulty Statistics Fix Test</h1>
+        <p><strong>Bug:</strong> Custom difficulty saved configurations weren't showing updated statistics after playing games.</p>
+        
+        <div class="test-step">
+            <h3>🎯 Test Procedure:</h3>
+            <ol>
+                <li><strong>Open Game:</strong> Click "Open Game" below</li>
+                <li><strong>Create Custom Game:</strong> Settings ⚙️ → Custom Difficulty → Create a simple 8×8 with 10 mines</li>
+                <li><strong>Save Config:</strong> Save it with a memorable name like "Test Config"</li>
+                <li><strong>Check Initial Stats:</strong> Should show "No games played"</li>
+                <li><strong>Play a Few Games:</strong> Play your custom config 2-3 times (win and lose some)</li>
+                <li><strong>Return to Custom Difficulty:</strong> Check the saved configs again</li>
+                <li><span class="success">✅ EXPECTED:</span> Stats should now show play count, win rate, and best time</li>
+                <li><span class="error">❌ OLD BUG:</span> Stats would remain unchanged</li>
+            </ol>
+        </div>
+
+        <div class="test-step">
+            <h3>🔧 Technical Fix Details:</h3>
+            <ul>
+                <li><strong>Root Cause:</strong> <code>getCurrentDifficulty()</code> was returning 'custom' string instead of proper dimensions</li>
+                <li><strong>Fix:</strong> Now returns <code>{width, height, mines}</code> object for proper key generation</li>
+                <li><strong>Key Generation:</strong> Creates proper keys like <code>custom_8x8_10</code></li>
+                <li><strong>Display:</strong> Shows unified stats from main StatisticsManager</li>
+                <li><strong>Global Access:</strong> Made <code>window.minefield</code> accessible for stats lookup</li>
+            </ul>
+        </div>
+
+        <button class="test-button" onclick="openGame()">🎮 Open Game for Testing</button>
+        <button class="test-button" onclick="showDebugStats()">🔍 Show Debug Stats</button>
+        <button class="test-button" onclick="clearStats()">🗑️ Clear All Stats</button>
+
+        <div id="debug-info" class="debug-output" style="display: none;"></div>
+    </div>
+
+    <div class="test-container">
+        <h3>Live Game Frame:</h3>
+        <iframe id="game-frame" src="index.html"></iframe>
+    </div>
+
+    <script>
+        function openGame() {
+            window.open('index.html', '_blank', 'width=1200,height=800');
+        }
+
+        function showDebugStats() {
+            const debugDiv = document.getElementById('debug-info');
+            debugDiv.style.display = 'block';
+            
+            let output = 'DEBUG INFORMATION:\n\n';
+            
+            // Get statistics from localStorage
+            try {
+                const stats = localStorage.getItem('minefield-statistics');
+                if (stats) {
+                    const parsed = JSON.parse(stats);
+                    output += '📊 CURRENT STATISTICS:\n';
+                    output += JSON.stringify(parsed, null, 2) + '\n\n';
+                    
+                    // Look for custom difficulty keys
+                    const customKeys = Object.keys(parsed).filter(key => key.startsWith('custom_'));
+                    if (customKeys.length > 0) {
+                        output += '🎯 CUSTOM DIFFICULTY STATS FOUND:\n';
+                        customKeys.forEach(key => {
+                            output += `${key}: ${parsed[key].gamesPlayed} games, ${parsed[key].winPercentage}% win rate\n`;
+                        });
+                    } else {
+                        output += '❌ No custom difficulty stats found\n';
+                    }
+                } else {
+                    output += '❌ No statistics found in localStorage\n';
+                }
+            } catch (e) {
+                output += '❌ Error reading statistics: ' + e.message + '\n';
+            }
+            
+            // Get custom difficulty configs
+            try {
+                const configs = localStorage.getItem('minefield-custom-difficulties');
+                if (configs) {
+                    const parsed = JSON.parse(configs);
+                    output += '\n📁 CUSTOM DIFFICULTY CONFIGS:\n';
+                    output += JSON.stringify(parsed, null, 2) + '\n';
+                } else {
+                    output += '\n❌ No custom difficulty configs found\n';
+                }
+            } catch (e) {
+                output += '\n❌ Error reading custom configs: ' + e.message + '\n';
+            }
+            
+            debugDiv.textContent = output;
+        }
+
+        function clearStats() {
+            if (confirm('This will clear all statistics and custom configurations. Continue?')) {
+                localStorage.removeItem('minefield-statistics');
+                localStorage.removeItem('minefield-custom-difficulties');
+                alert('All data cleared! Refresh the game to see the reset.');
+                showDebugStats();
+            }
+        }
+
+        // Auto-show debug info on load
+        window.addEventListener('load', () => {
+            setTimeout(showDebugStats, 1000);
+        });
+        
+        // Update debug info every 10 seconds
+        setInterval(showDebugStats, 10000);
+    </script>
+</body>
+</html>

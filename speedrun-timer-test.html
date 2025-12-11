@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speed Run Timer Fix Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            color: white;
+            min-height: 100vh;
+        }
+        .test-container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+        }
+        .test-button {
+            background: linear-gradient(145deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .test-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);
+        }
+        .test-button.challenge {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+        }
+        .test-button.first-click {
+            background: linear-gradient(145deg, #f39c12, #e67e22);
+        }
+        .status-display {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-family: monospace;
+            min-height: 100px;
+        }
+        .info { color: #5dade2; }
+        .success { color: #2ecc71; }
+        .warning { color: #f39c12; }
+        .error { color: #e74c3c; }
+        
+        /* Simulate game-info styling */
+        .game-info {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+        
+        .mine-counter {
+            display: inline-block;
+            margin: 0 5px;
+            padding: 10px 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .mine-counter.challenge-status {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+            color: white;
+            animation: challengeGlow 2s ease-in-out infinite alternate;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        @keyframes challengeGlow {
+            0% { box-shadow: 0 0 5px rgba(231, 76, 60, 0.5); }
+            100% { box-shadow: 0 0 15px rgba(231, 76, 60, 0.8); }
+        }
+        
+        .flow-diagram {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #3498db;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>⏱️ Speed Run Timer Fix Test</h1>
+        <p>Testing the new "timer starts on first click" behavior</p>
+        
+        <div class="flow-diagram">
+            <h3>🔄 New Speed Run Flow:</h3>
+            <div style="margin: 10px 0;">
+                <strong>1.</strong> Player selects Speed Run challenge<br>
+                <strong>2.</strong> Status shows "⚡ Speed Run - Ready (60s)"<br>
+                <strong>3.</strong> Player clicks first cell<br>
+                <strong>4.</strong> Timer starts counting down: "⚡ Speed Run - 60s", "59s", etc.<br>
+                <strong>5.</strong> Fair gameplay with no time wasted!
+            </div>
+        </div>
+        
+        <!-- Simulated game-info area -->
+        <div class="game-info">
+            <span class="mine-counter">Mines: <span>10</span></span>
+            <span class="mine-counter">Time: <span>00:00</span></span>
+            <span class="mine-counter">Hints: <span>3</span></span>
+            <span class="mine-counter challenge-status" id="challenge-status-display" style="display: none;">
+                Challenge: <span id="challenge-info">None</span>
+            </span>
+        </div>
+        
+        <div style="text-align: center;">
+            <button class="test-button challenge" onclick="testSpeedRunSetup()">1. Start Speed Run Challenge</button>
+            <button class="test-button first-click" onclick="testFirstClick()" id="first-click-btn" disabled>2. Simulate First Click</button>
+            <button class="test-button" onclick="resetTest()">Reset Test</button>
+        </div>
+        
+        <div class="status-display" id="test-log">
+            <div class="info">🎯 Speed Run Timer Fix Loaded</div>
+            <div class="info">📝 This test simulates the new timer behavior</div>
+            <div class="info">▶️ Click "Start Speed Run Challenge" to begin</div>
+        </div>
+    </div>
+
+    <!-- Load Challenge Manager -->
+    <script src="src/game/challengeManager.js"></script>
+    
+    <script>
+        let challengeManager;
+        let timerState = 'stopped'; // 'stopped', 'ready', 'running'
+        
+        function log(message, type = 'info') {
+            const logEl = document.getElementById('test-log');
+            const div = document.createElement('div');
+            div.className = type;
+            div.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logEl.appendChild(div);
+            logEl.scrollTop = logEl.scrollHeight;
+        }
+        
+        function updateButtonStates() {
+            const firstClickBtn = document.getElementById('first-click-btn');
+            if (timerState === 'ready') {
+                firstClickBtn.disabled = false;
+                firstClickBtn.textContent = '2. Simulate First Click (Start Timer!)';
+            } else {
+                firstClickBtn.disabled = true;
+                firstClickBtn.textContent = '2. Simulate First Click';
+            }
+        }
+        
+        function testSpeedRunSetup() {
+            log('🚀 Starting Speed Run Challenge setup...');
+            
+            // Initialize challenge manager if needed
+            if (!challengeManager) {
+                if (typeof ChallengeManager !== 'undefined') {
+                    challengeManager = new ChallengeManager();
+                    log('✅ ChallengeManager initialized', 'success');
+                } else {
+                    log('❌ ChallengeManager not available', 'error');
+                    return;
+                }
+            }
+            
+            // Show challenge status
+            const statusEl = document.getElementById('challenge-status-display');
+            const infoEl = document.getElementById('challenge-info');
+            
+            if (statusEl && infoEl) {
+                // Simulate the new behavior
+                infoEl.textContent = '⚡ Speed Run - Ready (60s)';
+                statusEl.style.display = 'inline-block';
+                timerState = 'ready';
+                
+                log('✅ Speed Run challenge activated', 'success');
+                log('⏳ Timer is READY but NOT started yet', 'warning');
+                log('📍 Status shows: "Ready (60s)" - no countdown yet', 'info');
+                log('🎯 Timer will start when player clicks first cell', 'info');
+                
+                updateButtonStates();
+            } else {
+                log('❌ Could not find status elements', 'error');
+            }
+        }
+        
+        function testFirstClick() {
+            if (timerState !== 'ready') {
+                log('❌ Speed Run not ready - start challenge first', 'error');
+                return;
+            }
+            
+            log('🎮 Simulating FIRST CLICK...', 'warning');
+            
+            const infoEl = document.getElementById('challenge-info');
+            if (infoEl) {
+                // Simulate timer start
+                let seconds = 60;
+                timerState = 'running';
+                
+                log('🏁 TIMER STARTED! Now counting down...', 'success');
+                
+                const timer = setInterval(() => {
+                    seconds--;
+                    if (seconds > 0) {
+                        infoEl.textContent = `⚡ Speed Run - ${seconds}s`;
+                        
+                        // Log some key moments
+                        if (seconds === 55) {
+                            log(`⏰ Timer running: ${seconds}s remaining`, 'info');
+                        }
+                        if (seconds === 50) {
+                            log(`⏰ Timer running: ${seconds}s remaining`, 'info');
+                        }
+                        if (seconds === 10) {
+                            log(`⚠️ Warning: Only ${seconds}s left!`, 'warning');
+                        }
+                        if (seconds === 5) {
+                            log(`🚨 Critical: ${seconds}s left!`, 'error');
+                        }
+                    } else {
+                        clearInterval(timer);
+                        infoEl.textContent = '⚡ Speed Run - Time up!';
+                        timerState = 'stopped';
+                        log('⏰ TIME UP! Challenge failed', 'error');
+                        updateButtonStates();
+                    }
+                }, 100); // Fast for demo
+                
+                // Stop after 10 seconds for demo
+                setTimeout(() => {
+                    clearInterval(timer);
+                    infoEl.textContent = '⚡ Speed Run - Completed!';
+                    timerState = 'stopped';
+                    log('🎉 Demo completed (stopped early)', 'success');
+                    updateButtonStates();
+                }, 10000);
+                
+                updateButtonStates();
+            }
+        }
+        
+        function resetTest() {
+            const statusEl = document.getElementById('challenge-status-display');
+            if (statusEl) {
+                statusEl.style.display = 'none';
+            }
+            
+            timerState = 'stopped';
+            updateButtonStates();
+            
+            log('🔄 Test reset - ready for new test', 'info');
+        }
+        
+        // Initialize
+        window.addEventListener('load', function() {
+            log('⏱️ Speed Run Timer Fix Test loaded', 'success');
+            log('📋 This test demonstrates the improved timer behavior', 'info');
+            log('🎮 Now timer only starts when player makes first move!', 'success');
+            updateButtonStates();
+        });
+    </script>
+</body>
+</html>

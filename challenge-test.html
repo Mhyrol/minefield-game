@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Challenge Mode Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #2c3e50;
+            color: white;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #34495e;
+            border-radius: 8px;
+            background: #34495e;
+        }
+        .test-button {
+            margin: 5px;
+            padding: 10px 15px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .test-button:hover {
+            background: #2980b9;
+        }
+        .error {
+            color: #e74c3c;
+        }
+        .success {
+            color: #2ecc71;
+        }
+        #output {
+            margin-top: 20px;
+            padding: 10px;
+            background: #1a252f;
+            border-radius: 5px;
+            min-height: 100px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <h1>🏆 Challenge Mode Test Suite</h1>
+    
+    <div class="test-section">
+        <h3>Challenge Manager Tests</h3>
+        <button class="test-button" onclick="testChallengeManagerLoad()">Test ChallengeManager Load</button>
+        <button class="test-button" onclick="testChallengeTypes()">Test Challenge Types</button>
+        <button class="test-button" onclick="testSeededRandom()">Test Seeded Random</button>
+    </div>
+    
+    <div class="test-section">
+        <h3>Challenge Functionality Tests</h3>
+        <button class="test-button" onclick="testSpeedRun()">Test Speed Run</button>
+        <button class="test-button" onclick="testDailyChallenge()">Test Daily Challenge</button>
+        <button class="test-button" onclick="testProgressiveMode()">Test Progressive Mode</button>
+        <button class="test-button" onclick="testBlindMode()">Test Blind Mode</button>
+    </div>
+    
+    <div class="test-section">
+        <h3>Integration Tests</h3>
+        <button class="test-button" onclick="testChallengeCompletion()">Test Challenge Completion</button>
+        <button class="test-button" onclick="testChallengeFailure()">Test Challenge Failure</button>
+        <button class="test-button" onclick="testDataPersistence()">Test Data Persistence</button>
+    </div>
+    
+    <div id="output"></div>
+
+    <!-- Load Challenge Manager -->
+    <script src="src/game/challengeManager.js"></script>
+    
+    <script>
+        let challengeManager;
+        let testResults = [];
+        
+        function log(message, type = 'info') {
+            const output = document.getElementById('output');
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type === 'error' ? 'error' : type === 'success' ? 'success' : '';
+            output.innerHTML += `<div class="${className}">[${timestamp}] ${message}</div>`;
+            output.scrollTop = output.scrollHeight;
+            console.log(message);
+        }
+        
+        function clearOutput() {
+            document.getElementById('output').innerHTML = '';
+            testResults = [];
+        }
+        
+        function testChallengeManagerLoad() {
+            clearOutput();
+            log('Testing ChallengeManager load...');
+            
+            try {
+                if (typeof ChallengeManager === 'undefined') {
+                    log('❌ ChallengeManager class not found', 'error');
+                    return;
+                }
+                
+                challengeManager = new ChallengeManager();
+                log('✅ ChallengeManager instantiated successfully', 'success');
+                
+                // Test basic properties
+                if (challengeManager.challenges) {
+                    log(`✅ Found ${Object.keys(challengeManager.challenges).length} challenge types`, 'success');
+                } else {
+                    log('❌ No challenges property found', 'error');
+                }
+                
+                // Test methods
+                const methods = ['startChallenge', 'challengeCompleted', 'challengeFailed', 'getStats'];
+                methods.forEach(method => {
+                    if (typeof challengeManager[method] === 'function') {
+                        log(`✅ Method ${method} exists`, 'success');
+                    } else {
+                        log(`❌ Method ${method} missing`, 'error');
+                    }
+                });
+                
+            } catch (error) {
+                log(`❌ Error loading ChallengeManager: ${error.message}`, 'error');
+            }
+        }
+        
+        function testChallengeTypes() {
+            clearOutput();
+            log('Testing challenge types...');
+            
+            if (!challengeManager) {
+                challengeManager = new ChallengeManager();
+            }
+            
+            const expectedChallenges = ['speedrun', 'daily', 'progressive', 'blind'];
+            expectedChallenges.forEach(type => {
+                if (challengeManager.challenges[type]) {
+                    log(`✅ Challenge type "${type}" found`, 'success');
+                    const challenge = challengeManager.challenges[type];
+                    log(`   - Name: ${challenge.name}`);
+                    log(`   - Icon: ${challenge.icon}`);
+                    log(`   - Description: ${challenge.description}`);
+                } else {
+                    log(`❌ Challenge type "${type}" missing`, 'error');
+                }
+            });
+        }
+        
+        function testSeededRandom() {
+            clearOutput();
+            log('Testing seeded random function...');
+            
+            if (!challengeManager) {
+                challengeManager = new ChallengeManager();
+            }
+            
+            try {
+                const seed = 12345;
+                const rand1 = challengeManager.seededRandom(seed);
+                const rand2 = challengeManager.seededRandom(seed);
+                
+                const val1a = rand1();
+                const val1b = rand1();
+                const val2a = rand2();
+                const val2b = rand2();
+                
+                if (val1a === val2a && val1b === val2b) {
+                    log('✅ Seeded random produces consistent results', 'success');
+                    log(`   Values: ${val1a.toFixed(4)}, ${val1b.toFixed(4)}`);
+                } else {
+                    log('❌ Seeded random not consistent', 'error');
+                }
+                
+                if (val1a !== val1b) {
+                    log('✅ Random values are different', 'success');
+                } else {
+                    log('❌ Random values are identical', 'error');
+                }
+                
+            } catch (error) {
+                log(`❌ Error testing seeded random: ${error.message}`, 'error');
+            }
+        }
+        
+        function testSpeedRun() {
+            clearOutput();
+            log('Testing Speed Run challenge...');
+            
+            if (!challengeManager) {
+                challengeManager = new ChallengeManager();
+            }
+            
+            try {
+                const config = challengeManager.setupSpeedRun(0); // Sprint difficulty
+                
+                if (config) {
+                    log('✅ Speed Run config generated', 'success');
+                    log(`   Size: ${config.width}x${config.height}`);
+                    log(`   Mines: ${config.mines}`);
+                    log(`   Time Limit: ${config.timeLimit}s`);
+                    log(`   Challenge Type: ${config.challengeType}`);
+                } else {
+                    log('❌ Speed Run config not generated', 'error');
+                }
+                
+            } catch (error) {
+                log(`❌ Error testing Speed Run: ${error.message}`, 'error');
+            }
+        }
+        
+        function testDailyChallenge() {
+            clearOutput();
+            log('Testing Daily Challenge...');
+            
+            if (!challengeManager) {
+                challengeManager = new ChallengeManager();
+            }
+            
+            try {
+                const config = challengeManager.setupDailyChallenge();
+                
+                if (config) {
+                    log('✅ Daily Challenge config generated', 'success');
+                    log(`   Size: ${config.width}x${config.height}`);
+                    log(`   Mines: ${config.mines}`);
+                    log(`   Seed: ${config.seed}`);
+                    log(`   Challenge Type: ${config.challengeType}`);
+                } else {
+                    log('❌ Daily Challenge config not generated', 'error');
+                }
+                
+                // Test seed consistency
+                const seed1 = challengeManager.getTodaysSeed();
+                const seed2 = challengeManager.getTodaysSeed();
+                
+                if (seed1 === seed2) {
+                    log('✅ Daily seed is consistent', 'success');
+                } else {
+                    log('❌ Daily seed is inconsistent', 'error');
+                }
+                
+            } catch (error) {
+                log(`❌ Error testing Daily Challenge: ${error.message}`, 'error');
+            }
+        }
+        
+        function testProgressiveMode() {
+            clearOutput();
+            log('Testing Progressive Mode...');
+            
+            if (!challengeManager) {
+                challengeManager = new ChallengeManager();
+            }
+            
+            try {
+                const config = challengeManager.setupProgressiveMode();
+                
+                if (config) {
+                    log('✅ Progressive Mode config generated', 'success');
+                    log(`   Size: ${config.width}x${config.height}`);
+                    log(`   Mines: ${config.mines}`);
+                    log(`   Level: ${config.level}`);
+                    log(`   Challenge Type: ${config.challengeType}`);
+                } else {
+                    log('❌ Progressive Mode config not generated', 'error');
+                }
+                
+            } catch (error) {
+                log(`❌ Error testing Progressive Mode: ${error.message}`, 'error');
+            }
+        }
+        
+        function testBlindMode() {
+            clearOutput();
+            log('Testing Blind Mode...');
+            
+            if (!challengeManager) {
+                challengeManager = new ChallengeManager();
+            }
+            
+            try {
+                const config = challengeManager.setupBlindMode(1); // Squint difficulty
+                
+                if (config) {
+                    log('✅ Blind Mode config generated', 'success');
+                    log(`   Size: ${config.width}x${config.height}`);
+                    log(`   Mines: ${config.mines}`);
+                    log(`   Visibility Radius: ${config.visibilityRadius}`);
+                    log(`   Challenge Type: ${config.challengeType}`);
+                } else {
+                    log('❌ Blind Mode config not generated', 'error');
+                }
+                
+            } catch (error) {
+                log(`❌ Error testing Blind Mode: ${error.message}`, 'error');
+            }
+        }
+        
+        function testChallengeCompletion() {
+            clearOutput();
+            log('Testing challenge completion...');
+            
+            if (!challengeManager) {
+                challengeManager = new ChallengeManager();
+            }
+            
+            try {
+                // Start a test challenge
+                challengeManager.startChallenge('progressive');
+                
+                if (challengeManager.challengeActive) {
+                    log('✅ Challenge started successfully', 'success');
+                    
+                    // Simulate completion
+                    challengeManager.challengeCompleted();
+                    
+                    if (!challengeManager.challengeActive) {
+                        log('✅ Challenge completed and deactivated', 'success');
+                    } else {
+                        log('❌ Challenge still active after completion', 'error');
+                    }
+                } else {
+                    log('❌ Challenge not activated', 'error');
+                }
+                
+            } catch (error) {
+                log(`❌ Error testing challenge completion: ${error.message}`, 'error');
+            }
+        }
+        
+        function testChallengeFailure() {
+            clearOutput();
+            log('Testing challenge failure...');
+            
+            if (!challengeManager) {
+                challengeManager = new ChallengeManager();
+            }
+            
+            try {
+                // Start a test challenge
+                challengeManager.startChallenge('speedrun', 0);
+                
+                if (challengeManager.challengeActive) {
+                    log('✅ Challenge started successfully', 'success');
+                    
+                    // Simulate failure
+                    challengeManager.challengeFailed('Test failure');
+                    
+                    if (!challengeManager.challengeActive) {
+                        log('✅ Challenge failed and deactivated', 'success');
+                    } else {
+                        log('❌ Challenge still active after failure', 'error');
+                    }
+                } else {
+                    log('❌ Challenge not activated', 'error');
+                }
+                
+            } catch (error) {
+                log(`❌ Error testing challenge failure: ${error.message}`, 'error');
+            }
+        }
+        
+        function testDataPersistence() {
+            clearOutput();
+            log('Testing data persistence...');
+            
+            if (!challengeManager) {
+                challengeManager = new ChallengeManager();
+            }
+            
+            try {
+                // Save test data
+                challengeManager.challengeData.test = { value: 'test123' };
+                challengeManager.saveProgress();
+                log('✅ Data saved', 'success');
+                
+                // Load new instance
+                const newChallengeManager = new ChallengeManager();
+                
+                if (newChallengeManager.challengeData.test && 
+                    newChallengeManager.challengeData.test.value === 'test123') {
+                    log('✅ Data persistence working', 'success');
+                } else {
+                    log('❌ Data not persisted', 'error');
+                }
+                
+                // Clean up
+                delete challengeManager.challengeData.test;
+                challengeManager.saveProgress();
+                
+            } catch (error) {
+                log(`❌ Error testing data persistence: ${error.message}`, 'error');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minefield Game - Unit Tests</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background: #1a1a1a;
+            color: #00ff00;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.4;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #000;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #00ff00;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .test-output {
+            background: #0d1117;
+            padding: 20px;
+            border-radius: 5px;
+            border: 1px solid #333;
+            min-height: 400px;
+            overflow-y: auto;
+            white-space: pre-line;
+            font-size: 14px;
+        }
+        
+        .controls {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .btn {
+            background: #0d1117;
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            padding: 12px 24px;
+            margin: 0 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            background: #00ff00;
+            color: #000;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+        }
+        
+        .status {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .status.passed {
+            color: #00ff00;
+        }
+        
+        .status.failed {
+            color: #ff4444;
+        }
+        
+        .info {
+            background: #1a252f;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #00ff00;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            color: #00ff00;
+            text-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+        }
+        
+        h2 {
+            color: #66ff66;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧪 MINEFIELD GAME - UNIT TEST SUITE</h1>
+            <h2>Comprehensive Testing Dashboard</h2>
+        </div>
+
+        <div class="info">
+            <strong>📋 Test Coverage:</strong><br>
+            • Cell Class - Core game cell functionality<br>
+            • Minefield Class - Game logic and mine placement<br>
+            • HintSystem - Strategic hint functionality<br>
+            • ThemeManager - Theme switching system<br>
+            • Integration Tests - Component interaction<br>
+            • Performance Tests - Speed and efficiency
+        </div>
+
+        <div class="controls">
+            <button class="btn" onclick="runAllTests()">🚀 Run All Tests</button>
+            <button class="btn" onclick="runSpecificTest('cell')">🔬 Cell Tests</button>
+            <button class="btn" onclick="runSpecificTest('minefield')">⚡ Minefield Tests</button>
+            <button class="btn" onclick="runSpecificTest('features')">✨ Feature Tests</button>
+            <button class="btn" onclick="clearOutput()">🗑️ Clear Output</button>
+        </div>
+
+        <div class="status" id="test-status">Ready to run tests...</div>
+
+        <div class="test-output" id="test-output">
+Welcome to the Minefield Game Test Suite! 🎮
+
+Click "Run All Tests" to start comprehensive testing, or run specific test categories.
+
+Test Results:
+=============
+</div>
+    </div>
+
+    <!-- Load game classes first -->
+    <script src="../src/game/cell.js"></script>
+    <script src="../src/game/minefield.js"></script>
+    <script src="../src/game/hintSystem.js"></script>
+    <script src="../src/game/statisticsManager.js"></script>
+    <script src="../src/ui/themeManager.js"></script>
+    <script src="../src/ui/featureToggleManager.js"></script>
+
+    <!-- Load test framework and tests -->
+    <script src="simpleTest.js"></script>
+    <script src="cellTests.js"></script>
+    <script src="minefieldTests.js"></script>
+    <script src="featureTests.js"></script>
+    <script src="questionMarkTests.js"></script>
+    <script src="autoRevealTests.js"></script>
+    <script src="featureToggleTests.js"></script>
+    <script src="firstClickSafetyTests.js"></script>
+    <script src="timerStatisticsTests.js"></script>
+    <script src="testRunner.js"></script>
+
+    <script>
+        // Capture console output for display
+        const originalLog = console.log;
+        const testOutput = document.getElementById('test-output');
+        const testStatus = document.getElementById('test-status');
+
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            const message = args.join(' ') + '\n';
+            testOutput.textContent += message;
+            testOutput.scrollTop = testOutput.scrollHeight;
+        };
+
+        function clearOutput() {
+            testOutput.textContent = 'Output cleared. Ready for new tests...\n\n';
+            testStatus.textContent = 'Ready to run tests...';
+            testStatus.className = 'status';
+        }
+
+        function runSpecificTest(testType) {
+            clearOutput();
+            testStatus.textContent = `Running ${testType} tests...`;
+            testStatus.className = 'status';
+
+            setTimeout(() => {
+                let result = false;
+                
+                try {
+                    switch(testType) {
+                        case 'cell':
+                            result = runCellTests();
+                            break;
+                        case 'minefield':
+                            result = runMinefieldTests();
+                            break;
+                        case 'features':
+                            const hintResult = runHintSystemTests();
+                            const themeResult = runThemeManagerTests();
+                            result = hintResult && themeResult;
+                            break;
+                    }
+                } catch (error) {
+                    console.log('❌ Test failed with error:', error.message);
+                    result = false;
+                }
+
+                updateTestStatus(result);
+            }, 100);
+        }
+
+        function updateTestStatus(passed) {
+            if (passed) {
+                testStatus.textContent = '✅ All tests passed!';
+                testStatus.className = 'status passed';
+            } else {
+                testStatus.textContent = '❌ Some tests failed';
+                testStatus.className = 'status failed';
+            }
+        }
+
+        // Override the global runAllTests to update UI
+        const originalRunAllTests = window.runAllTests;
+        window.runAllTests = function() {
+            clearOutput();
+            testStatus.textContent = 'Running comprehensive test suite...';
+            testStatus.className = 'status';
+
+            setTimeout(() => {
+                try {
+                    const result = originalRunAllTests();
+                    updateTestStatus(result);
+                } catch (error) {
+                    console.log('❌ Test suite failed:', error.message);
+                    updateTestStatus(false);
+                }
+            }, 100);
+        };
+
+        // Initial message
+        console.log('🎯 Test environment loaded successfully!');
+        console.log('📊 Ready to test your Minefield game components.');
+        console.log('🚀 Click any button above to start testing!\n');
+    </script>
+</body>
+</html>

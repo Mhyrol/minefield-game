@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Game Bug Fix Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f0f0f0;
+        }
+        .test-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .test-step {
+            margin: 10px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-left: 4px solid #007bff;
+            border-radius: 4px;
+        }
+        .test-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .success {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .info {
+            color: #17a2b8;
+            font-weight: bold;
+        }
+        #game-frame {
+            width: 100%;
+            height: 800px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 Custom Game "New Game" Bug Fix Test</h1>
+        <p><strong>Bug Description:</strong> When playing a custom game and finishing it (win/lose), clicking "New Game" should restart the same custom configuration, not revert to a standard difficulty.</p>
+        
+        <div class="test-step">
+            <h3>Test Instructions:</h3>
+            <ol>
+                <li>Click "Open Game" below to open the Minefield game</li>
+                <li>In the game, click the ⚙️ Settings button, then "Custom Difficulty"</li>
+                <li>Create a custom game (e.g., 10×10 with 15 mines)</li>
+                <li>Play the custom game until you win or lose (or right-click on a mine to lose quickly)</li>
+                <li>After the game ends, click "New Game"</li>
+                <li><span class="success">✅ EXPECTED RESULT:</span> The game should restart with the same custom configuration</li>
+                <li><span class="error">❌ OLD BUG:</span> The game would revert to a standard difficulty (Easy/Medium/Hard)</li>
+            </ol>
+        </div>
+
+        <div class="test-step">
+            <h3>Technical Fix Details:</h3>
+            <ul>
+                <li><strong>Problem:</strong> <code>isCustomGame</code> flag was being reset during game initialization</li>
+                <li><strong>Solution:</strong> Added persistent storage of game state and improved logic in <code>newGame()</code> function</li>
+                <li><strong>Backup System:</strong> Game info is stored in <code>sessionStorage</code> for reliability</li>
+                <li><strong>State Management:</strong> Added helper functions to manage custom game state properly</li>
+            </ul>
+        </div>
+
+        <button class="test-button" onclick="openGame()">🎮 Open Game for Testing</button>
+        <button class="test-button" onclick="showDebugInfo()">🔍 Show Debug Info</button>
+        <button class="test-button" onclick="clearGameState()">🗑️ Clear Game State</button>
+
+        <div id="debug-info" style="margin-top: 20px;"></div>
+    </div>
+
+    <div class="test-container">
+        <h3>Game Test Frame:</h3>
+        <iframe id="game-frame" src="index.html"></iframe>
+    </div>
+
+    <script>
+        function openGame() {
+            window.open('index.html', '_blank', 'width=1200,height=800');
+        }
+
+        function showDebugInfo() {
+            const debugDiv = document.getElementById('debug-info');
+            const gameInfo = sessionStorage.getItem('currentGameInfo');
+            
+            let html = '<div class="test-step"><h4>Debug Information:</h4>';
+            
+            if (gameInfo) {
+                try {
+                    const parsed = JSON.parse(gameInfo);
+                    html += '<p class="success">✅ Game state found in sessionStorage:</p>';
+                    html += '<pre>' + JSON.stringify(parsed, null, 2) + '</pre>';
+                } catch (e) {
+                    html += '<p class="error">❌ Invalid game state in storage</p>';
+                }
+            } else {
+                html += '<p class="info">ℹ️ No game state in sessionStorage (this is normal if you haven\'t played yet)</p>';
+            }
+            
+            html += '<p><strong>Storage key:</strong> currentGameInfo</p>';
+            html += '</div>';
+            
+            debugDiv.innerHTML = html;
+        }
+
+        function clearGameState() {
+            sessionStorage.removeItem('currentGameInfo');
+            alert('Game state cleared! This will reset any custom game memory.');
+            showDebugInfo();
+        }
+
+        // Auto-show debug info on load
+        window.addEventListener('load', showDebugInfo);
+        
+        // Update debug info periodically
+        setInterval(showDebugInfo, 5000);
+    </script>
+</body>
+</html>

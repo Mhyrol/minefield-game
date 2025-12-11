@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Difficulty Stats Integration Fix Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f0f0f0;
+        }
+        .test-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .test-step {
+            margin: 10px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-left: 4px solid #007bff;
+            border-radius: 4px;
+        }
+        .test-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .success {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .info {
+            color: #17a2b8;
+            font-weight: bold;
+        }
+        .before-after {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .comparison-box {
+            padding: 15px;
+            border-radius: 5px;
+            border: 2px solid #ddd;
+        }
+        .before {
+            background: #fff5f5;
+            border-color: #e53e3e;
+        }
+        .after {
+            background: #f0fff4;
+            border-color: #38a169;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🔧 Custom Difficulty Stats Integration Fix</h1>
+        
+        <div class="test-step">
+            <h3>Problem Fixed:</h3>
+            <p><strong>Issue:</strong> Custom difficulty configurations had separate statistics that were:</p>
+            <ul>
+                <li>❌ Not updated when playing games</li>
+                <li>❌ Not reset when clicking "Reset All Stats"</li>
+                <li>❌ Duplicated with the main statistics system</li>
+                <li>❌ Showing stale or incorrect data</li>
+            </ul>
+        </div>
+
+        <div class="before-after">
+            <div class="comparison-box before">
+                <h4>❌ Before Fix</h4>
+                <ul>
+                    <li>Custom configs showed separate stats</li>
+                    <li>Stats didn't update when playing</li>
+                    <li>"Reset All Stats" didn't affect them</li>
+                    <li>Two different stat systems</li>
+                </ul>
+            </div>
+            <div class="comparison-box after">
+                <h4>✅ After Fix</h4>
+                <ul>
+                    <li>Custom configs show main system stats</li>
+                    <li>Stats update in real-time</li>
+                    <li>"Reset All Stats" clears everything</li>
+                    <li>Single unified stat system</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="test-step">
+            <h3>Test Instructions:</h3>
+            <ol>
+                <li><strong>Open Game:</strong> Click the button below to open the Minefield game</li>
+                <li><strong>Create Custom Game:</strong> Go to Settings ⚙️ → Custom Difficulty</li>
+                <li><strong>Save Configuration:</strong> Create a custom game (e.g., 8×8 with 12 mines) and save it</li>
+                <li><strong>Check Initial Stats:</strong> Look at the saved config - should show "No games played"</li>
+                <li><strong>Play the Game:</strong> Click "▶️ Play" on your saved config and play a few games</li>
+                <li><strong>Verify Updates:</strong> Return to Custom Difficulty and see the stats have updated</li>
+                <li><strong>Test Reset:</strong> Go to Stats modal and click "Reset All Stats"</li>
+                <li><strong>Verify Reset:</strong> Check that custom config stats are also reset</li>
+            </ol>
+        </div>
+
+        <div class="test-step">
+            <h3>Technical Changes Made:</h3>
+            <ul>
+                <li><strong>Unified Display:</strong> Custom configs now show stats from main StatisticsManager</li>
+                <li><strong>Key Format:</strong> Uses format like <code>custom_8x8_12</code> for storage</li>
+                <li><strong>Enhanced Reset:</strong> "Reset All Stats" now clears custom difficulty stats too</li>
+                <li><strong>Real-time Updates:</strong> Stats display refreshes automatically after games</li>
+                <li><strong>Win Rate Display:</strong> Now shows win percentage and better formatting</li>
+            </ul>
+        </div>
+
+        <button class="test-button" onclick="openGame()">🎮 Open Game for Testing</button>
+        <button class="test-button" onclick="showStatsTechnical()">📊 Show Technical Details</button>
+
+        <div id="technical-info" style="margin-top: 20px;"></div>
+    </div>
+
+    <script>
+        function openGame() {
+            window.open('index.html', '_blank', 'width=1200,height=800');
+        }
+
+        function showStatsTechnical() {
+            const techDiv = document.getElementById('technical-info');
+            
+            let html = '<div class="test-step"><h4>Technical Implementation:</h4>';
+            html += '<p><strong>Main Statistics Keys for Custom Games:</strong></p>';
+            html += '<ul>';
+            html += '<li><code>custom_8x8_10</code> - 8×8 grid with 10 mines</li>';
+            html += '<li><code>custom_12x12_25</code> - 12×12 grid with 25 mines</li>';
+            html += '<li><code>custom_16x16_50</code> - 16×16 grid with 50 mines</li>';
+            html += '</ul>';
+            
+            html += '<p><strong>Statistics Structure:</strong></p>';
+            html += '<pre style="background: #f8f9fa; padding: 10px; border-radius: 4px;">';
+            html += '{\n';
+            html += '  gamesPlayed: number,\n';
+            html += '  gamesWon: number,\n';
+            html += '  totalTime: number,\n';
+            html += '  bestTime: number | null,\n';
+            html += '  averageTime: number,\n';
+            html += '  winPercentage: number,\n';
+            html += '  currentStreak: number,\n';
+            html += '  longestStreak: number\n';
+            html += '}';
+            html += '</pre>';
+            
+            html += '<p><strong>Display Format:</strong></p>';
+            html += '<p>Example: "Played 5 times • Win rate: 80% • Best: 45.2s"</p>';
+            
+            html += '</div>';
+            
+            techDiv.innerHTML = html;
+        }
+
+        // Auto-show technical details on load
+        window.addEventListener('load', () => {
+            setTimeout(showStatsTechnical, 1000);
+        });
+    </script>
+</body>
+</html>

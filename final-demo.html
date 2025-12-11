@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Challenge Mode - Final Demo</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            color: white;
+            min-height: 100vh;
+        }
+        .demo-container {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        .demo-header {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .feature-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        .feature-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+        .demo-button {
+            background: linear-gradient(145deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        .demo-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.5);
+        }
+        .demo-button.primary {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+        }
+        .demo-button.primary:hover {
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.5);
+        }
+        .status-panel {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+            font-family: 'Courier New', monospace;
+            min-height: 200px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .stats-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .stat-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+        .stat-value {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <div class="demo-header">
+            <h1>🏆 Challenge Mode - Complete Demo</h1>
+            <p>Experience all four challenge types with full integration</p>
+            <button class="demo-button primary" onclick="openMainGame()">🎮 Open Main Game</button>
+            <button class="demo-button" onclick="resetAllData()">🔄 Reset All Data</button>
+        </div>
+
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Speed Run</h3>
+                <p>Complete puzzles under time pressure with three difficulty levels</p>
+                <button class="demo-button" onclick="demoSpeedRun()">Demo Speed Run</button>
+                <div id="speedrun-progress" class="progress-bar" style="display: none;">
+                    <div class="progress-fill" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📅</div>
+                <h3>Daily Challenge</h3>
+                <p>New seeded puzzle every day with consistent difficulty</p>
+                <button class="demo-button" onclick="demoDailyChallenge()">Demo Daily</button>
+                <div id="daily-info"></div>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📈</div>
+                <h3>Progressive Mode</h3>
+                <p>Start easy and advance through increasingly difficult levels</p>
+                <button class="demo-button" onclick="demoProgressiveMode()">Demo Progressive</button>
+                <div id="progressive-info"></div>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">👁️</div>
+                <h3>Blind Mode</h3>
+                <p>Limited visibility - only see cells near revealed areas</p>
+                <button class="demo-button" onclick="demoBlindMode()">Demo Blind</button>
+                <div id="blind-demo" style="display: none;"></div>
+            </div>
+        </div>
+
+        <div class="stats-display">
+            <div class="stat-item">
+                <div class="stat-label">Challenges Completed</div>
+                <div class="stat-value" id="total-completed">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Current Progressive Level</div>
+                <div class="stat-value" id="current-level">1</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Daily Streak</div>
+                <div class="stat-value" id="daily-streak">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Best Speed Run</div>
+                <div class="stat-value" id="best-time">N/A</div>
+            </div>
+        </div>
+
+        <div class="status-panel" id="demo-log">
+            <div>🏆 Challenge Mode Demo Ready</div>
+            <div>Click any demo button to test the features</div>
+            <div>All data is saved to localStorage for persistence</div>
+        </div>
+    </div>
+
+    <!-- Load Challenge Manager -->
+    <script src="src/game/challengeManager.js"></script>
+    
+    <script>
+        let challengeManager;
+        let activeDemo = null;
+        
+        function log(message, type = 'info') {
+            const logPanel = document.getElementById('demo-log');
+            const timestamp = new Date().toLocaleTimeString();
+            const div = document.createElement('div');
+            div.style.color = type === 'error' ? '#e74c3c' : type === 'success' ? '#2ecc71' : '#5dade2';
+            div.innerHTML = `[${timestamp}] ${message}`;
+            logPanel.appendChild(div);
+            logPanel.scrollTop = logPanel.scrollHeight;
+        }
+        
+        function updateStats() {
+            if (!challengeManager) return;
+            
+            const stats = challengeManager.getStats();
+            const data = stats.data;
+            
+            // Total completed (rough estimate)
+            let completed = 0;
+            if (data.speedrun && data.speedrun.completedAt) completed++;
+            if (data.daily && data.daily.completedAt) completed++;
+            if (data.progressive && data.progressive.completedAt) completed++;
+            if (data.blind && data.blind.completedAt) completed++;
+            
+            document.getElementById('total-completed').textContent = completed;
+            document.getElementById('current-level').textContent = 
+                data.progressive ? data.progressive.currentLevel : 1;
+            document.getElementById('daily-streak').textContent = '1'; // Simplified
+            document.getElementById('best-time').textContent = 
+                data.speedrun && data.speedrun.bestTime ? `${data.speedrun.bestTime}s` : 'N/A';
+        }
+        
+        function demoSpeedRun() {
+            log('🚀 Starting Speed Run Demo (Sprint - 60s)');
+            
+            if (!challengeManager) {
+                challengeManager = new ChallengeManager();
+            }
+            
+            try {
+                const config = challengeManager.startChallenge('speedrun', 0);
+                log(`✅ Speed Run started: ${config.width}x${config.height}, ${config.mines} mines`);
+                
+                // Show progress bar
+                const progressBar = document.getElementById('speedrun-progress');
+                progressBar.style.display = 'block';
+                
+                // Simulate timer countdown
+                let timeLeft = 60;
+                const interval = setInterval(() => {
+                    timeLeft--;
+                    const progress = ((60 - timeLeft) / 60) * 100;
+                    progressBar.querySelector('.progress-fill').style.width = progress + '%';
+                    
+                    if (timeLeft <= 0 || !challengeManager.challengeActive) {
+                        clearInterval(interval);
+                        progressBar.style.display = 'none';
+                        if (timeLeft <= 0) {
+                            challengeManager.challengeFailed('Time up!');
+                            log('⏰ Speed Run timed out!', 'error');
+                        }
+                    }
+                }, 100); // Fast demo
+                
+                // Auto-complete after 3 seconds for demo
+                setTimeout(() => {
+                    if (challengeManager.challengeActive) {
+                        challengeManager.challengeCompleted();
+                        log('🎉 Speed Run completed! (Demo)', 'success');
+                        clearInterval(interval);
+                        progressBar.style.display = 'none';
+                        updateStats();
+                    }
+                }, 3000);
+                
+            } catch (error) {
+                log(`❌ Speed Run demo error: ${error.message}`, 'error');
+            }
+        }
+        
+        function demoDailyChallenge() {
+            log('📅 Starting Daily Challenge Demo');
+            
+            if (!challengeManager) {
+                challengeManager = new ChallengeManager();
+            }
+            
+            try {
+                const config = challengeManager.startChallenge('daily');
+                log(`✅ Daily Challenge started: ${config.width}x${config.height}, ${config.mines} mines`);
+                log(`🎲 Seed: ${config.seed} (consistent for today)`);
+                
+                const dailyInfo = document.getElementById('daily-info');
+                dailyInfo.innerHTML = `
+                    <div style="margin-top: 10px; font-size: 0.9em;">
+                        <div>📊 Size: ${config.width}x${config.height}</div>
+                        <div>💣 Mines: ${config.mines}</div>
+                        <div>🔢 Seed: ${config.seed}</div>
+                    </div>
+                `;
+                
+                // Auto-complete after 2 seconds for demo
+                setTimeout(() => {
+                    if (challengeManager.challengeActive) {
+                        challengeManager.challengeCompleted();
+                        log('🏅 Daily Challenge completed! (Demo)', 'success');
+                        updateStats();
+                    }
+                }, 2000);
+                
+            } catch (error) {
+                log(`❌ Daily Challenge demo error: ${error.message}`, 'error');
+            }
+        }
+        
+        function demoProgressiveMode() {
+            log('📈 Starting Progressive Mode Demo');
+            
+            if (!challengeManager) {
+                challengeManager = new ChallengeManager();
+            }
+            
+            try {
+                const config = challengeManager.startChallenge('progressive');
+                log(`✅ Progressive Mode started: Level ${config.level}`);
+                log(`📊 Difficulty: ${config.width}x${config.height}, ${config.mines} mines`);
+                
+                const progressiveInfo = document.getElementById('progressive-info');
+                progressiveInfo.innerHTML = `
+                    <div style="margin-top: 10px; font-size: 0.9em;">
+                        <div>🔢 Level: ${config.level}</div>
+                        <div>📊 Size: ${config.width}x${config.height}</div>
+                        <div>💣 Mines: ${config.mines}</div>
+                    </div>
+                `;
+                
+                // Auto-complete after 2 seconds for demo
+                setTimeout(() => {
+                    if (challengeManager.challengeActive) {
+                        const oldLevel = config.level;
+                        challengeManager.challengeCompleted();
+                        const newLevel = challengeManager.challengeData.progressive.currentLevel;
+                        log(`🎊 Level ${oldLevel} completed! Advanced to Level ${newLevel}`, 'success');
+                        updateStats();
+                        
+                        // Update display
+                        progressiveInfo.innerHTML = `
+                            <div style="margin-top: 10px; font-size: 0.9em; color: #2ecc71;">
+                                <div>🎉 Level Up!</div>
+                                <div>🔢 Level: ${oldLevel} → ${newLevel}</div>
+                                <div>📈 Difficulty increased!</div>
+                            </div>
+                        `;
+                    }
+                }, 2000);
+                
+            } catch (error) {
+                log(`❌ Progressive Mode demo error: ${error.message}`, 'error');
+            }
+        }
+        
+        function demoBlindMode() {
+            log('👁️ Starting Blind Mode Demo');
+            
+            if (!challengeManager) {
+                challengeManager = new ChallengeManager();
+            }
+            
+            try {
+                const config = challengeManager.startChallenge('blind', 1);
+                log(`✅ Blind Mode started: ${config.name}`);
+                log(`👀 Visibility radius: ${config.visibilityRadius} cells`);
+                
+                // Create visual demo
+                const blindDemo = document.getElementById('blind-demo');
+                blindDemo.style.display = 'block';
+                blindDemo.innerHTML = `
+                    <div style="margin-top: 15px;">
+                        <div style="font-size: 0.9em; margin-bottom: 10px;">Visibility Demo:</div>
+                        <div style="display: inline-block; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 5px;">
+                            ${createBlindModeDemo(config.visibilityRadius)}
+                        </div>
+                    </div>
+                `;
+                
+                // Auto-complete after 3 seconds for demo
+                setTimeout(() => {
+                    if (challengeManager.challengeActive) {
+                        challengeManager.challengeCompleted();
+                        log('🎯 Blind Mode completed! (Demo)', 'success');
+                        updateStats();
+                    }
+                }, 3000);
+                
+            } catch (error) {
+                log(`❌ Blind Mode demo error: ${error.message}`, 'error');
+            }
+        }
+        
+        function createBlindModeDemo(radius) {
+            let html = '';
+            const size = 6;
+            const center = Math.floor(size / 2);
+            
+            for (let row = 0; row < size; row++) {
+                for (let col = 0; col < size; col++) {
+                    const distance = Math.max(Math.abs(row - center), Math.abs(col - center));
+                    const isVisible = distance <= radius;
+                    const isCenter = row === center && col === center;
+                    
+                    let cellClass = 'demo-cell';
+                    let content = '';
+                    
+                    if (isCenter) {
+                        content = '💣';
+                        cellClass += ' revealed';
+                    } else if (isVisible) {
+                        content = Math.floor(Math.random() * 3) || '';
+                        cellClass += ' revealed';
+                    } else {
+                        content = '?';
+                        cellClass += ' blind-hidden';
+                    }
+                    
+                    html += `<span style="
+                        display: inline-block;
+                        width: 20px;
+                        height: 20px;
+                        margin: 1px;
+                        text-align: center;
+                        line-height: 20px;
+                        font-size: 10px;
+                        border-radius: 2px;
+                        background: ${isVisible ? '#ecf0f1' : '#2c3e50'};
+                        color: ${isVisible ? '#2c3e50' : '#7f8c8d'};
+                    ">${content}</span>`;
+                }
+                html += '<br>';
+            }
+            
+            return html;
+        }
+        
+        function openMainGame() {
+            log('🎮 Opening main game...');
+            window.open('index.html', '_blank');
+        }
+        
+        function resetAllData() {
+            if (confirm('Reset all challenge progress? This cannot be undone.')) {
+                localStorage.removeItem('challengeProgress');
+                if (challengeManager) {
+                    challengeManager.challengeData = {};
+                    challengeManager.saveProgress();
+                }
+                log('🔄 All challenge data reset', 'info');
+                updateStats();
+                
+                // Reset displays
+                document.getElementById('speedrun-progress').style.display = 'none';
+                document.getElementById('daily-info').innerHTML = '';
+                document.getElementById('progressive-info').innerHTML = '';
+                document.getElementById('blind-demo').style.display = 'none';
+            }
+        }
+        
+        // Initialize
+        window.addEventListener('load', function() {
+            log('🏆 Challenge Mode Demo loaded successfully');
+            log('All features are ready for testing');
+            
+            if (typeof ChallengeManager !== 'undefined') {
+                challengeManager = new ChallengeManager();
+                log('✅ ChallengeManager initialized');
+                updateStats();
+            } else {
+                log('❌ ChallengeManager not found', 'error');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>First Click Safety Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f0f0f0;
+        }
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .pass { background-color: #d4edda; color: #155724; }
+        .fail { background-color: #f8d7da; color: #721c24; }
+        .test-grid {
+            display: inline-block;
+            margin: 10px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            background: white;
+        }
+        .cell {
+            width: 30px;
+            height: 30px;
+            border: 1px solid #999;
+            display: inline-block;
+            text-align: center;
+            line-height: 30px;
+            margin: 1px;
+            font-size: 12px;
+        }
+        .mine { background-color: #ff4444; }
+        .revealed { background-color: #e0e0e0; }
+        .safe { background-color: #90EE90; }
+    </style>
+</head>
+<body>
+    <h1>First Click Safety Test</h1>
+    <p>This test verifies that the first click never hits a mine.</p>
+    
+    <div id="test-results"></div>
+    
+    <h2>Test Scenarios</h2>
+    <div id="test-scenarios"></div>
+    
+    <script src="src/game/cell.js"></script>
+    <script src="src/game/minefield.js"></script>
+    <script>
+        function runFirstClickSafetyDemo() {
+            const results = document.getElementById('test-results');
+            const scenarios = document.getElementById('test-scenarios');
+            
+            results.innerHTML = '<h3>Test Results:</h3>';
+            scenarios.innerHTML = '';
+            
+            try {
+                // Test 1: First click on a mine should be safe
+                const test1 = testFirstClickOnMine();
+                results.innerHTML += `<div class="test-result ${test1.passed ? 'pass' : 'fail'}">
+                    Test 1 - First Click on Mine: ${test1.passed ? 'PASSED' : 'FAILED'} - ${test1.message}
+                </div>`;
+                
+                // Test 2: First click on safe cell should work normally
+                const test2 = testFirstClickOnSafeCell();
+                results.innerHTML += `<div class="test-result ${test2.passed ? 'pass' : 'fail'}">
+                    Test 2 - First Click on Safe Cell: ${test2.passed ? 'PASSED' : 'FAILED'} - ${test2.message}
+                </div>`;
+                
+                // Test 3: Second click on mine should trigger game over
+                const test3 = testSecondClickOnMine();
+                results.innerHTML += `<div class="test-result ${test3.passed ? 'pass' : 'fail'}">
+                    Test 3 - Second Click on Mine: ${test3.passed ? 'PASSED' : 'FAILED'} - ${test3.message}
+                </div>`;
+                
+                // Test 4: Mine relocation
+                const test4 = testMineRelocation();
+                results.innerHTML += `<div class="test-result ${test4.passed ? 'pass' : 'fail'}">
+                    Test 4 - Mine Relocation: ${test4.passed ? 'PASSED' : 'FAILED'} - ${test4.message}
+                </div>`;
+                
+                // Visual demonstrations
+                createVisualDemo();
+                
+            } catch (error) {
+                results.innerHTML += `<div class="test-result fail">
+                    Error running tests: ${error.message}
+                </div>`;
+                console.error('Test error:', error);
+            }
+        }
+        
+        function testFirstClickOnMine() {
+            const minefield = new Minefield(3, 3, 1);
+            
+            // Create a controlled setup
+            minefield.cells = [
+                [new Cell(), new Cell(), new Cell()],
+                [new Cell(), new Cell(), new Cell()],
+                [new Cell(), new Cell(), new Cell()]
+            ];
+            
+            // Place mine at (1,1)
+            minefield.cells[1][1].isMine = true;
+            minefield.calculateAdjacentMines();
+            
+            // First click should be safe
+            minefield.revealCell(1, 1);
+            
+            const passed = !minefield.cells[1][1].isMine && 
+                          minefield.cells[1][1].isRevealed && 
+                          !minefield.gameOver &&
+                          !minefield.isFirstClick;
+            
+            return {
+                passed,
+                message: passed ? 
+                    'First click successfully avoided mine and revealed cell' : 
+                    'First click safety failed'
+            };
+        }
+        
+        function testFirstClickOnSafeCell() {
+            const minefield = new Minefield(3, 3, 1);
+            
+            minefield.cells = [
+                [new Cell(), new Cell(), new Cell()],
+                [new Cell(), new Cell(), new Cell()],
+                [new Cell(), new Cell(), new Cell()]
+            ];
+            
+            // Place mine at (2,2), click on safe (0,0)
+            minefield.cells[2][2].isMine = true;
+            minefield.calculateAdjacentMines();
+            
+            minefield.revealCell(0, 0);
+            
+            const passed = !minefield.cells[0][0].isMine && 
+                          minefield.cells[0][0].isRevealed && 
+                          minefield.cells[2][2].isMine && // Mine should stay
+                          !minefield.gameOver &&
+                          !minefield.isFirstClick;
+            
+            return {
+                passed,
+                message: passed ? 
+                    'First click on safe cell worked correctly' : 
+                    'First click on safe cell failed'
+            };
+        }
+        
+        function testSecondClickOnMine() {
+            const minefield = new Minefield(3, 3, 1);
+            
+            minefield.cells = [
+                [new Cell(), new Cell(), new Cell()],
+                [new Cell(), new Cell(), new Cell()],
+                [new Cell(), new Cell(), new Cell()]
+            ];
+            
+            // Place mine at (2,2)
+            minefield.cells[2][2].isMine = true;
+            minefield.calculateAdjacentMines();
+            
+            // First click on safe cell
+            minefield.revealCell(0, 0);
+            
+            // Second click on mine should trigger game over
+            minefield.revealCell(2, 2);
+            
+            const passed = minefield.gameOver;
+            
+            return {
+                passed,
+                message: passed ? 
+                    'Second click on mine correctly triggered game over' : 
+                    'Second click on mine should have triggered game over'
+            };
+        }
+        
+        function testMineRelocation() {
+            const minefield = new Minefield(3, 3, 1);
+            
+            minefield.cells = [
+                [new Cell(), new Cell(), new Cell()],
+                [new Cell(), new Cell(), new Cell()],
+                [new Cell(), new Cell(), new Cell()]
+            ];
+            
+            // Place mine at (0,0)
+            minefield.cells[0][0].isMine = true;
+            
+            // Test relocation
+            const relocated = minefield.relocateMine(0, 0);
+            
+            // Count mines
+            let mineCount = 0;
+            for (let row = 0; row < 3; row++) {
+                for (let col = 0; col < 3; col++) {
+                    if (minefield.cells[row][col].isMine) {
+                        mineCount++;
+                    }
+                }
+            }
+            
+            const passed = relocated && 
+                          !minefield.cells[0][0].isMine && 
+                          mineCount === 1;
+            
+            return {
+                passed,
+                message: passed ? 
+                    'Mine relocation worked correctly' : 
+                    'Mine relocation failed'
+            };
+        }
+        
+        function createVisualDemo() {
+            const scenarios = document.getElementById('test-scenarios');
+            
+            // Demo 1: Before and after first click on mine
+            const demo1 = document.createElement('div');
+            demo1.innerHTML = '<h4>Demo 1: First Click on Mine</h4>';
+            
+            // Before
+            const before1 = document.createElement('div');
+            before1.innerHTML = '<strong>Before first click:</strong>';
+            const grid1Before = createGridVisualization([
+                ['', '', ''],
+                ['', '💣', ''],
+                ['', '', '']
+            ]);
+            before1.appendChild(grid1Before);
+            
+            // After
+            const after1 = document.createElement('div');
+            after1.innerHTML = '<strong>After first click on mine position:</strong>';
+            const grid1After = createGridVisualization([
+                ['', '', ''],
+                ['', '✅', ''],
+                ['', '', '💣']
+            ]);
+            after1.appendChild(grid1After);
+            
+            demo1.appendChild(before1);
+            demo1.appendChild(after1);
+            scenarios.appendChild(demo1);
+        }
+        
+        function createGridVisualization(grid) {
+            const container = document.createElement('div');
+            container.className = 'test-grid';
+            
+            for (let row = 0; row < grid.length; row++) {
+                for (let col = 0; col < grid[row].length; col++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    const content = grid[row][col];
+                    
+                    if (content === '💣') {
+                        cell.className += ' mine';
+                    } else if (content === '✅') {
+                        cell.className += ' safe';
+                        content = '✓';
+                    } else if (content !== '') {
+                        cell.className += ' revealed';
+                    }
+                    
+                    cell.textContent = content;
+                    container.appendChild(cell);
+                }
+                container.appendChild(document.createElement('br'));
+            }
+            
+            return container;
+        }
+        
+        // Run tests when page loads
+        window.addEventListener('load', () => {
+            console.log('Running First Click Safety Demo...');
+            runFirstClickSafetyDemo();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Final Challenge Lockout Verification</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .test-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .test-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .test-status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        
+        .status-pass { background: rgba(76, 175, 80, 0.3); color: #4CAF50; }
+        .status-fail { background: rgba(244, 67, 54, 0.3); color: #f44336; }
+        .status-pending { background: rgba(255, 193, 7, 0.3); color: #FFC107; }
+        .status-info { background: rgba(33, 150, 243, 0.3); color: #2196F3; }
+        
+        button {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            margin: 5px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+        
+        button:disabled {
+            background: linear-gradient(45deg, #666, #555);
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        button.danger {
+            background: linear-gradient(45deg, #f44336, #d32f2f);
+        }
+        
+        button.warning {
+            background: linear-gradient(45deg, #ff9800, #f57c00);
+        }
+        
+        .controls-panel {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .status-display {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #2196F3;
+        }
+        
+        .results-panel {
+            background: rgba(255,255,255,0.05);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .step {
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .step.active {
+            border-left-color: #FF9800;
+            background: rgba(255, 193, 7, 0.1);
+        }
+        
+        .step.completed {
+            border-left-color: #4CAF50;
+            background: rgba(76, 175, 80, 0.1);
+        }
+        
+        .step.failed {
+            border-left-color: #f44336;
+            background: rgba(244, 67, 54, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔒 Final Challenge Lockout Verification</h1>
+            <p>Comprehensive test of challenge lockout mechanisms to prevent multiple active challenges and ensure proper UI state management.</p>
+        </div>
+        
+        <div class="test-grid">
+            <div class="test-card">
+                <h3>🎮 Game Controls</h3>
+                <div class="controls-panel">
+                    <button class="btn" id="difficulty-btn" onclick="changeDifficulty()">
+                        Difficulty: <span id="difficulty">Easy</span>
+                    </button>
+                    <button class="btn challenge-btn" id="challenge-btn" onclick="showChallengeModal()">
+                        🏆 Challenge
+                    </button>
+                    <button class="btn" id="new-game-btn" onclick="startNewGame()">
+                        🎲 New Game
+                    </button>
+                    <button class="btn danger end-challenge-btn" id="end-challenge-btn" onclick="endCurrentChallenge()" style="display: none;">
+                        🛑 End Challenge
+                    </button>
+                </div>
+                
+                <div class="status-display" id="game-status">
+                    <strong>Game Status:</strong> <span id="status-text">Ready</span>
+                </div>
+                
+                <div class="status-display" id="challenge-info">
+                    <strong>Challenge:</strong> <span id="challenge-status">None Active</span>
+                </div>
+            </div>
+            
+            <div class="test-card">
+                <h3>🧪 Automated Tests</h3>
+                <button onclick="runFullTestSuite()" class="warning">Run Complete Test Suite</button>
+                <button onclick="clearResults()">Clear Results</button>
+                
+                <div id="test-progress" class="status-display" style="display: none;">
+                    <strong>Progress:</strong> <span id="progress-text">Starting...</span>
+                </div>
+                
+                <div id="automated-results" class="results-panel"></div>
+            </div>
+            
+            <div class="test-card">
+                <h3>📋 Manual Test Steps</h3>
+                <div id="manual-steps">
+                    <div class="step" id="step-1">
+                        <strong>Step 1:</strong> Start any challenge and verify buttons become disabled
+                    </div>
+                    <div class="step" id="step-2">
+                        <strong>Step 2:</strong> Try clicking disabled difficulty button (should do nothing)
+                    </div>
+                    <div class="step" id="step-3">
+                        <strong>Step 3:</strong> Try clicking disabled challenge button (should show alert)
+                    </div>
+                    <div class="step" id="step-4">
+                        <strong>Step 4:</strong> Verify "End Challenge" button is visible and functional
+                    </div>
+                    <div class="step" id="step-5">
+                        <strong>Step 5:</strong> End challenge and verify buttons re-enable
+                    </div>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <button onclick="markStepCompleted(1)" class="btn">✓ Step 1 Done</button>
+                    <button onclick="markStepCompleted(2)" class="btn">✓ Step 2 Done</button>
+                    <button onclick="markStepCompleted(3)" class="btn">✓ Step 3 Done</button>
+                    <button onclick="markStepCompleted(4)" class="btn">✓ Step 4 Done</button>
+                    <button onclick="markStepCompleted(5)" class="btn">✓ Step 5 Done</button>
+                </div>
+            </div>
+            
+            <div class="test-card">
+                <h3>⚡ Quick Challenge Tests</h3>
+                <p>Direct challenge start buttons for testing:</p>
+                <button onclick="quickStartSpeedRun()">⚡ Start Speed Run</button>
+                <button onclick="quickStartBlindMode()">👁️ Start Blind Mode</button>
+                <button onclick="quickStartDaily()">📅 Start Daily</button>
+                <button onclick="quickStartProgressive()">📈 Start Progressive</button>
+                
+                <div class="status-display">
+                    <strong>Last Action:</strong> <span id="last-action">None</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Simplified Challenge Modal -->
+        <div id="challenge-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000;">
+            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #2a2a2a; padding: 30px; border-radius: 15px; max-width: 600px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.5);">
+                <h2>🏆 Challenge Mode</h2>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin: 20px 0;">
+                    <div onclick="startSpeedRun(0)" style="background: #333; padding: 20px; border-radius: 8px; cursor: pointer; text-align: center; transition: background 0.3s;">
+                        <div style="font-size: 2em;">⚡</div>
+                        <h3>Speed Run</h3>
+                        <p>Complete as fast as possible!</p>
+                    </div>
+                    <div onclick="startBlindMode(0)" style="background: #333; padding: 20px; border-radius: 8px; cursor: pointer; text-align: center; transition: background 0.3s;">
+                        <div style="font-size: 2em;">👁️</div>
+                        <h3>Blind Mode</h3>
+                        <p>Limited visibility challenge</p>
+                    </div>
+                    <div onclick="startDaily()" style="background: #333; padding: 20px; border-radius: 8px; cursor: pointer; text-align: center; transition: background 0.3s;">
+                        <div style="font-size: 2em;">📅</div>
+                        <h3>Daily Challenge</h3>
+                        <p>Today's special puzzle</p>
+                    </div>
+                    <div onclick="startProgressive()" style="background: #333; padding: 20px; border-radius: 8px; cursor: pointer; text-align: center; transition: background 0.3s;">
+                        <div style="font-size: 2em;">📈</div>
+                        <h3>Progressive Mode</h3>
+                        <p>Increasing difficulty levels</p>
+                    </div>
+                </div>
+                <button onclick="hideChallengeModal()" style="background: #666;">Close</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Include game scripts -->
+    <script src="src/game/challengeManager.js"></script>
+    <script src="src/index.js"></script>
+    
+    <script>
+        // Global variables
+        let challengeManager;
+        let currentDifficulty = 0;
+        let completedSteps = new Set();
+        
+        const difficulties = [
+            { name: 'Easy', width: 8, height: 8, mines: 10 },
+            { name: 'Medium', width: 12, height: 12, mines: 25 },
+            { name: 'Hard', width: 16, height: 16, mines: 50 }
+        ];
+        
+        // Initialize challenge manager
+        function initializeChallengeManager() {
+            if (window.ChallengeManager) {
+                challengeManager = new window.ChallengeManager();
+                window.challengeManager = challengeManager;
+                updateDisplay();
+                return true;
+            }
+            return false;
+        }
+        
+        // Game control functions
+        window.changeDifficulty = function() {
+            logAction('Attempted to change difficulty');
+            
+            if (window.challengeManager && window.challengeManager.challengeActive) {
+                updateStatus('❌ Cannot change difficulty during active challenge', 'fail');
+                return;
+            }
+            
+            currentDifficulty = (currentDifficulty + 1) % difficulties.length;
+            document.getElementById('difficulty').textContent = difficulties[currentDifficulty].name;
+            updateStatus('✅ Difficulty changed to ' + difficulties[currentDifficulty].name, 'pass');
+        };
+        
+        window.showChallengeModal = function() {
+            logAction('Attempted to show challenge modal');
+            
+            if (window.challengeManager && window.challengeManager.challengeActive) {
+                alert('❌ A challenge is already active! End the current challenge first.');
+                updateStatus('❌ Challenge modal blocked - challenge active', 'fail');
+                return;
+            }
+            
+            document.getElementById('challenge-modal').style.display = 'block';
+            updateStatus('✅ Challenge modal opened', 'pass');
+        };
+        
+        window.hideChallengeModal = function() {
+            document.getElementById('challenge-modal').style.display = 'none';
+            updateStatus('Challenge modal closed', 'info');
+        };
+        
+        window.startNewGame = function() {
+            logAction('Started new game');
+            updateStatus('🎲 New game started', 'info');
+        };
+        
+        window.endCurrentChallenge = function() {
+            if (window.challengeManager && window.challengeManager.challengeActive) {
+                // Create a simple in-game style confirmation
+                const shouldEnd = window.confirm ? 
+                    confirm('🛑 End Challenge?\n\nThis will count as a failure.') : 
+                    true; // Fallback for testing
+                
+                if (shouldEnd) {
+                    window.challengeManager.challengeFailed('Ended by player');
+                    updateStatus('🛑 Challenge ended by player', 'info');
+                    updateDisplay();
+                }
+            }
+        };
+        
+        // Challenge starter functions
+        window.startSpeedRun = function(difficulty) {
+            logAction('Started Speed Run challenge');
+            if (window.challengeManager) {
+                const result = window.challengeManager.startChallenge('speedrun', difficulty);
+                if (result) {
+                    hideChallengeModal();
+                    updateStatus('⚡ Speed Run challenge started', 'pass');
+                } else {
+                    updateStatus('❌ Failed to start Speed Run - challenge already active', 'fail');
+                }
+                updateDisplay();
+            }
+        };
+        
+        window.startBlindMode = function(difficulty) {
+            logAction('Started Blind Mode challenge');
+            if (window.challengeManager) {
+                const result = window.challengeManager.startChallenge('blind', difficulty);
+                if (result) {
+                    hideChallengeModal();
+                    updateStatus('👁️ Blind Mode challenge started', 'pass');
+                } else {
+                    updateStatus('❌ Failed to start Blind Mode - challenge already active', 'fail');
+                }
+                updateDisplay();
+            }
+        };
+        
+        window.startDaily = function() {
+            logAction('Started Daily challenge');
+            if (window.challengeManager) {
+                const result = window.challengeManager.startChallenge('daily');
+                if (result) {
+                    hideChallengeModal();
+                    updateStatus('📅 Daily challenge started', 'pass');
+                } else {
+                    updateStatus('❌ Failed to start Daily - challenge already active', 'fail');
+                }
+                updateDisplay();
+            }
+        };
+        
+        window.startProgressive = function() {
+            logAction('Started Progressive challenge');
+            if (window.challengeManager) {
+                const result = window.challengeManager.startChallenge('progressive');
+                if (result) {
+                    hideChallengeModal();
+                    updateStatus('📈 Progressive challenge started', 'pass');
+                } else {
+                    updateStatus('❌ Failed to start Progressive - challenge already active', 'fail');
+                }
+                updateDisplay();
+            }
+        };
+        
+        // Quick challenge starters for testing
+        window.quickStartSpeedRun = function() {
+            logAction('Quick start Speed Run');
+            if (window.challengeManager) {
+                const result = window.challengeManager.startChallenge('speedrun', 0);
+                updateStatus(result ? '⚡ Speed Run started' : '❌ Speed Run blocked', result ? 'pass' : 'fail');
+                updateDisplay();
+            }
+        };
+        
+        window.quickStartBlindMode = function() {
+            logAction('Quick start Blind Mode');
+            if (window.challengeManager) {
+                const result = window.challengeManager.startChallenge('blind', 0);
+                updateStatus(result ? '👁️ Blind Mode started' : '❌ Blind Mode blocked', result ? 'pass' : 'fail');
+                updateDisplay();
+            }
+        };
+        
+        window.quickStartDaily = function() {
+            logAction('Quick start Daily');
+            if (window.challengeManager) {
+                const result = window.challengeManager.startChallenge('daily');
+                updateStatus(result ? '📅 Daily started' : '❌ Daily blocked', result ? 'pass' : 'fail');
+                updateDisplay();
+            }
+        };
+        
+        window.quickStartProgressive = function() {
+            logAction('Quick start Progressive');
+            if (window.challengeManager) {
+                const result = window.challengeManager.startChallenge('progressive');
+                updateStatus(result ? '📈 Progressive started' : '❌ Progressive blocked', result ? 'pass' : 'fail');
+                updateDisplay();
+            }
+        };
+        
+        // Utility functions
+        function updateStatus(message, type = 'info') {
+            document.getElementById('status-text').textContent = message;
+            const statusEl = document.getElementById('game-status');
+            statusEl.className = 'status-display status-' + type;
+        }
+        
+        function logAction(action) {
+            document.getElementById('last-action').textContent = action + ' (' + new Date().toLocaleTimeString() + ')';
+        }
+        
+        function updateDisplay() {
+            if (!window.challengeManager) return;
+            
+            const isActive = window.challengeManager.challengeActive;
+            const currentChallenge = window.challengeManager.currentChallenge;
+            
+            // Update challenge status
+            document.getElementById('challenge-status').textContent = 
+                isActive ? `${currentChallenge} (Active)` : 'None Active';
+            
+            // Update button states
+            const diffBtn = document.getElementById('difficulty-btn');
+            const challengeBtn = document.getElementById('challenge-btn');
+            const newGameBtn = document.getElementById('new-game-btn');
+            const endBtn = document.getElementById('end-challenge-btn');
+            
+            if (diffBtn) {
+                diffBtn.disabled = isActive;
+                diffBtn.style.opacity = isActive ? '0.6' : '1';
+            }
+            
+            if (challengeBtn) {
+                challengeBtn.disabled = isActive;
+                challengeBtn.style.opacity = isActive ? '0.6' : '1';
+                challengeBtn.textContent = isActive ? '🏆 Challenge (Active)' : '🏆 Challenge';
+            }
+            
+            if (newGameBtn) {
+                newGameBtn.disabled = isActive;
+                newGameBtn.style.opacity = isActive ? '0.6' : '1';
+            }
+            
+            if (endBtn) {
+                endBtn.style.display = isActive ? 'inline-block' : 'none';
+            }
+        }
+        
+        // Manual test step management
+        window.markStepCompleted = function(stepNumber) {
+            completedSteps.add(stepNumber);
+            const stepEl = document.getElementById('step-' + stepNumber);
+            if (stepEl) {
+                stepEl.className = 'step completed';
+            }
+            
+            if (completedSteps.size === 5) {
+                updateStatus('✅ All manual test steps completed!', 'pass');
+            }
+        };
+        
+        // Automated test suite
+        window.runFullTestSuite = function() {
+            const progressEl = document.getElementById('test-progress');
+            const resultsEl = document.getElementById('automated-results');
+            
+            progressEl.style.display = 'block';
+            resultsEl.innerHTML = '';
+            
+            const tests = [
+                {
+                    name: 'Challenge Manager Initialization',
+                    test: () => window.challengeManager !== undefined,
+                    critical: true
+                },
+                {
+                    name: 'Initial State - No Active Challenge',
+                    test: () => !window.challengeManager.challengeActive,
+                    critical: true
+                },
+                {
+                    name: 'Buttons Initially Enabled',
+                    test: () => {
+                        const diffBtn = document.getElementById('difficulty-btn');
+                        const challengeBtn = document.getElementById('challenge-btn');
+                        return !diffBtn.disabled && !challengeBtn.disabled;
+                    },
+                    critical: true
+                },
+                {
+                    name: 'End Challenge Button Initially Hidden',
+                    test: () => {
+                        const endBtn = document.getElementById('end-challenge-btn');
+                        return endBtn.style.display === 'none';
+                    },
+                    critical: false
+                },
+                {
+                    name: 'Start Challenge - Speed Run',
+                    test: () => {
+                        const result = window.challengeManager.startChallenge('speedrun', 0);
+                        return result !== null && window.challengeManager.challengeActive;
+                    },
+                    critical: true
+                },
+                {
+                    name: 'Buttons Disabled During Challenge',
+                    test: () => {
+                        const diffBtn = document.getElementById('difficulty-btn');
+                        const challengeBtn = document.getElementById('challenge-btn');
+                        return diffBtn.disabled && challengeBtn.disabled;
+                    },
+                    critical: true
+                },
+                {
+                    name: 'End Challenge Button Visible During Challenge',
+                    test: () => {
+                        const endBtn = document.getElementById('end-challenge-btn');
+                        return endBtn.style.display === 'inline-block';
+                    },
+                    critical: false
+                },
+                {
+                    name: 'Prevent Starting Second Challenge',
+                    test: () => {
+                        const result = window.challengeManager.startChallenge('blind', 0);
+                        return result === null; // Should return null (blocked)
+                    },
+                    critical: true
+                },
+                {
+                    name: 'End Challenge and Restore State',
+                    test: () => {
+                        window.challengeManager.challengeFailed('Test ended');
+                        return !window.challengeManager.challengeActive;
+                    },
+                    critical: true
+                },
+                {
+                    name: 'Buttons Re-enabled After Challenge',
+                    test: () => {
+                        const diffBtn = document.getElementById('difficulty-btn');
+                        const challengeBtn = document.getElementById('challenge-btn');
+                        return !diffBtn.disabled && !challengeBtn.disabled;
+                    },
+                    critical: true
+                }
+            ];
+            
+            let passed = 0;
+            let failed = 0;
+            let criticalFailed = 0;
+            
+            tests.forEach((test, index) => {
+                setTimeout(() => {
+                    document.getElementById('progress-text').textContent = 
+                        `Running test ${index + 1}/${tests.length}: ${test.name}`;
+                    
+                    try {
+                        const result = test.test();
+                        const status = result ? 'pass' : 'fail';
+                        
+                        if (result) {
+                            passed++;
+                        } else {
+                            failed++;
+                            if (test.critical) criticalFailed++;
+                        }
+                        
+                        const testHtml = `
+                            <div class="test-status status-${status}">
+                                ${result ? '✅' : '❌'} ${test.name} 
+                                ${test.critical ? '(Critical)' : '(Optional)'}
+                            </div>
+                        `;
+                        
+                        resultsEl.innerHTML += testHtml;
+                        
+                        if (index === tests.length - 1) {
+                            // Final summary
+                            const summary = `
+                                <div class="test-status status-info" style="margin-top: 20px;">
+                                    <h3>📊 Test Summary</h3>
+                                    <p>✅ Passed: ${passed}/${tests.length}</p>
+                                    <p>❌ Failed: ${failed}/${tests.length}</p>
+                                    <p>🚨 Critical Failures: ${criticalFailed}</p>
+                                    <p><strong>Overall Result: ${criticalFailed === 0 ? '✅ SUCCESS' : '❌ CRITICAL FAILURES'}</strong></p>
+                                </div>
+                            `;
+                            resultsEl.innerHTML += summary;
+                            progressEl.style.display = 'none';
+                            
+                            updateStatus(
+                                criticalFailed === 0 ? 
+                                '✅ All critical tests passed!' : 
+                                `❌ ${criticalFailed} critical test(s) failed!`,
+                                criticalFailed === 0 ? 'pass' : 'fail'
+                            );
+                        }
+                        
+                    } catch (error) {
+                        failed++;
+                        if (test.critical) criticalFailed++;
+                        
+                        const errorHtml = `
+                            <div class="test-status status-fail">
+                                ❌ ${test.name} - ERROR: ${error.message}
+                            </div>
+                        `;
+                        resultsEl.innerHTML += errorHtml;
+                    }
+                }, index * 500); // Stagger tests for visibility
+            });
+        };
+        
+        window.clearResults = function() {
+            document.getElementById('automated-results').innerHTML = '';
+            document.getElementById('test-progress').style.display = 'none';
+            completedSteps.clear();
+            
+            // Reset manual step styling
+            for (let i = 1; i <= 5; i++) {
+                const stepEl = document.getElementById('step-' + i);
+                if (stepEl) {
+                    stepEl.className = 'step';
+                }
+            }
+            
+            updateStatus('Results cleared', 'info');
+        };
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            if (initializeChallengeManager()) {
+                updateStatus('🎮 Challenge lockout test ready', 'pass');
+            } else {
+                updateStatus('❌ Failed to initialize challenge manager', 'fail');
+            }
+        });
+    </script>
+</body>
+</html>

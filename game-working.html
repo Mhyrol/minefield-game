@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minefield Game - All in One</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: white;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .game-info {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+
+        .game-controls {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #ff6b6b, #ffa500);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(45deg, #ff5252, #ff9800);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+            background: linear-gradient(45deg, #f44336, #f57c00);
+        }
+
+        #game-board {
+            display: grid;
+            gap: 2px;
+            background: #2c3e50;
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.3);
+            margin: 0 auto;
+        }
+
+        .cell {
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(145deg, #3498db, #2980b9);
+            border: 2px solid #34495e;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+            color: white;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .cell:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .cell.revealed {
+            background: linear-gradient(145deg, #ecf0f1, #bdc3c7);
+            color: #2c3e50;
+            border-color: #95a5a6;
+            cursor: default;
+        }
+
+        .cell.revealed:hover {
+            transform: none;
+        }
+
+        .cell.mine {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .cell.flagged {
+            background: linear-gradient(145deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .cell.number-1 { color: #3498db; }
+        .cell.number-2 { color: #27ae60; }
+        .cell.number-3 { color: #e74c3c; }
+        .cell.number-4 { color: #8e44ad; }
+        .cell.number-5 { color: #f39c12; }
+        .cell.number-6 { color: #e91e63; }
+        .cell.number-7 { color: #2c3e50; }
+        .cell.number-8 { color: #34495e; }
+
+        .game-status {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+            min-height: 30px;
+        }
+
+        .game-won { color: #2ecc71; }
+        .game-over { color: #e74c3c; }
+
+        .mine-counter {
+            display: inline-block;
+            margin: 0 20px;
+            padding: 10px 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💣 Minefield Game</h1>
+        
+        <div class="game-info">
+            <span class="mine-counter">Mines: <span id="mine-count">10</span></span>
+            <span class="mine-counter">Time: <span id="timer">00:00</span></span>
+        </div>
+
+        <div class="game-controls">
+            <button class="btn" onclick="newGame()">New Game</button>
+            <button class="btn" onclick="toggleDifficulty()">Difficulty: <span id="difficulty">Easy</span></button>
+        </div>
+
+        <div id="game-board"></div>
+        
+        <div class="game-status" id="game-status">
+            Left click to reveal • Right click to flag 🚩
+        </div>
+    </div>
+
+    <script>
+        console.log('All-in-one version loading...');
+
+        // Cell class
+        class Cell {
+            constructor() {
+                this.isMine = false;
+                this.isRevealed = false;
+                this.isFlagged = false;
+                this.adjacentMines = 0;
+            }
+
+            reveal() {
+                this.isRevealed = true;
+            }
+
+            toggleFlag() {
+                this.isFlagged = !this.isFlagged;
+            }
+        }
+
+        // Minefield class
+        class Minefield {
+            constructor(width, height, mineCount) {
+                this.width = width;
+                this.height = height;
+                this.mineCount = mineCount;
+                this.cells = [];
+                this.gameOver = false;
+                this.gameWon = false;
+            }
+
+            initialize() {
+                // Create the grid of cells
+                for (let row = 0; row < this.height; row++) {
+                    this.cells[row] = [];
+                    for (let col = 0; col < this.width; col++) {
+                        this.cells[row][col] = new Cell();
+                    }
+                }
+
+                // Place mines randomly
+                let minesPlaced = 0;
+                while (minesPlaced < this.mineCount) {
+                    const row = Math.floor(Math.random() * this.height);
+                    const col = Math.floor(Math.random() * this.width);
+                    
+                    if (!this.cells[row][col].isMine) {
+                        this.cells[row][col].isMine = true;
+                        minesPlaced++;
+                    }
+                }
+
+                // Calculate adjacent mine counts
+                for (let row = 0; row < this.height; row++) {
+                    for (let col = 0; col < this.width; col++) {
+                        if (!this.cells[row][col].isMine) {
+                            this.cells[row][col].adjacentMines = this.countAdjacentMines(row, col);
+                        }
+                    }
+                }
+            }
+
+            countAdjacentMines(row, col) {
+                let count = 0;
+                for (let r = Math.max(0, row - 1); r <= Math.min(this.height - 1, row + 1); r++) {
+                    for (let c = Math.max(0, col - 1); c <= Math.min(this.width - 1, col + 1); c++) {
+                        if (r !== row || c !== col) {
+                            if (this.cells[r][c].isMine) {
+                                count++;
+                            }
+                        }
+                    }
+                }
+                return count;
+            }
+
+            revealCell(row, col) {
+                if (this.gameOver || this.gameWon) {
+                    return;
+                }
+
+                const cell = this.cells[row][col];
+                if (cell.isRevealed || cell.isFlagged) {
+                    return;
+                }
+
+                cell.reveal();
+
+                if (cell.isMine) {
+                    this.gameOver = true;
+                    return;
+                }
+
+                // If cell has no adjacent mines, reveal surrounding cells
+                if (cell.adjacentMines === 0) {
+                    this.revealSurroundingCells(row, col);
+                }
+
+                // Check if game is won
+                this.checkWinCondition();
+            }
+
+            revealSurroundingCells(row, col) {
+                for (let r = Math.max(0, row - 1); r <= Math.min(this.height - 1, row + 1); r++) {
+                    for (let c = Math.max(0, col - 1); c <= Math.min(this.width - 1, col + 1); c++) {
+                        if (r !== row || c !== col) {
+                            const adjacentCell = this.cells[r][c];
+                            if (!adjacentCell.isRevealed && !adjacentCell.isFlagged) {
+                                this.revealCell(r, c);
+                            }
+                        }
+                    }
+                }
+            }
+
+            getFlaggedCount() {
+                let count = 0;
+                for (let row = 0; row < this.height; row++) {
+                    for (let col = 0; col < this.width; col++) {
+                        if (this.cells[row][col].isFlagged) {
+                            count++;
+                        }
+                    }
+                }
+                return count;
+            }
+
+            revealAllMines() {
+                for (let row = 0; row < this.height; row++) {
+                    for (let col = 0; col < this.width; col++) {
+                        if (this.cells[row][col].isMine) {
+                            this.cells[row][col].reveal();
+                        }
+                    }
+                }
+            }
+
+            checkWinCondition() {
+                let revealedNonMines = 0;
+                for (let row = 0; row < this.height; row++) {
+                    for (let col = 0; col < this.width; col++) {
+                        if (!this.cells[row][col].isMine && this.cells[row][col].isRevealed) {
+                            revealedNonMines++;
+                        }
+                    }
+                }
+
+                if (revealedNonMines === (this.width * this.height - this.mineCount)) {
+                    this.gameWon = true;
+                }
+            }
+        }
+
+        // Game variables
+        let minefield;
+        let gameTimer;
+        let startTime;
+        let currentDifficulty = 0;
+
+        const difficulties = [
+            { name: 'Easy', width: 8, height: 8, mines: 10 },
+            { name: 'Medium', width: 12, height: 12, mines: 25 },
+            { name: 'Hard', width: 16, height: 16, mines: 50 }
+        ];
+
+        // Renderer functions
+        function render(minefield) {
+            console.log('Rendering game board...');
+            const boardElement = document.getElementById('game-board');
+            boardElement.innerHTML = '';
+            
+            boardElement.style.gridTemplateColumns = `repeat(${minefield.width}, 1fr)`;
+            boardElement.style.gridTemplateRows = `repeat(${minefield.height}, 1fr)`;
+
+            minefield.cells.forEach((row, rowIndex) => {
+                row.forEach((cell, colIndex) => {
+                    const cellElement = document.createElement('div');
+                    cellElement.className = 'cell';
+                    
+                    if (cell.isRevealed) {
+                        cellElement.classList.add('revealed');
+                        if (cell.isMine) {
+                            cellElement.classList.add('mine');
+                            cellElement.textContent = '💣';
+                        } else if (cell.adjacentMines > 0) {
+                            cellElement.textContent = cell.adjacentMines;
+                            cellElement.classList.add(`number-${cell.adjacentMines}`);
+                        }
+                    } else if (cell.isFlagged) {
+                        cellElement.classList.add('flagged');
+                        cellElement.textContent = '🚩';
+                    }
+
+                    // Left click to reveal
+                    cellElement.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        if (!cell.isFlagged && !cell.isRevealed && !minefield.gameOver) {
+                            minefield.revealCell(rowIndex, colIndex);
+                            updateGameDisplay();
+                        }
+                    });
+
+                    // Right click to flag
+                    cellElement.addEventListener('contextmenu', (e) => {
+                        e.preventDefault();
+                        if (!cell.isRevealed && !minefield.gameOver) {
+                            cell.toggleFlag();
+                            updateMineCounter();
+                            render(minefield);
+                        }
+                    });
+
+                    boardElement.appendChild(cellElement);
+                });
+            });
+        }
+
+        function updateGameDisplay() {
+            render(minefield);
+            updateMineCounter();
+            updateGameStatus();
+        }
+
+        function updateMineCounter() {
+            const flaggedCount = minefield.getFlaggedCount();
+            const remainingMines = minefield.mineCount - flaggedCount;
+            document.getElementById('mine-count').textContent = remainingMines;
+        }
+
+        function updateGameStatus() {
+            const statusElement = document.getElementById('game-status');
+            
+            if (minefield.gameWon) {
+                statusElement.textContent = '🎉 Congratulations! You won! 🎉';
+                statusElement.className = 'game-status game-won';
+            } else if (minefield.gameOver) {
+                statusElement.textContent = '💥 Game Over! Click New Game to try again.';
+                statusElement.className = 'game-status game-over';
+                minefield.revealAllMines();
+                render(minefield);
+            } else {
+                statusElement.textContent = 'Left click to reveal • Right click to flag 🚩';
+                statusElement.className = 'game-status';
+            }
+        }
+
+        function initializeGame() {
+            console.log('Initializing game...');
+            const difficulty = difficulties[currentDifficulty];
+            minefield = new Minefield(difficulty.width, difficulty.height, difficulty.mines);
+            minefield.initialize();
+            
+            document.getElementById('mine-count').textContent = difficulty.mines;
+            document.getElementById('difficulty').textContent = difficulty.name;
+            
+            render(minefield);
+            updateMineCounter();
+            
+            // Reset timer
+            startTime = Date.now();
+            updateTimer();
+            
+            if (gameTimer) {
+                clearInterval(gameTimer);
+            }
+            gameTimer = setInterval(updateTimer, 1000);
+            
+            const statusEl = document.getElementById('game-status');
+            statusEl.textContent = 'Left click to reveal • Right click to flag 🚩';
+            statusEl.className = 'game-status';
+            
+            console.log('Game initialized successfully!');
+        }
+
+        function updateTimer() {
+            if (minefield && (minefield.gameOver || minefield.gameWon)) {
+                clearInterval(gameTimer);
+                return;
+            }
+            
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+            const timeString = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            document.getElementById('timer').textContent = timeString;
+        }
+
+        function newGame() {
+            console.log('Starting new game...');
+            initializeGame();
+        }
+
+        function toggleDifficulty() {
+            console.log('Toggling difficulty...');
+            currentDifficulty = (currentDifficulty + 1) % difficulties.length;
+            initializeGame();
+        }
+
+        // Prevent context menu on cells
+        document.addEventListener('contextmenu', (e) => {
+            if (e.target.classList.contains('cell')) {
+                e.preventDefault();
+            }
+        });
+
+        // Initialize game when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('DOM loaded, initializing game...');
+            initializeGame();
+        });
+
+        console.log('All-in-one version ready!');
+    </script>
+</body>
+</html>

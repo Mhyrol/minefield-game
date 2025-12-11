@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Difficulty Dropdown Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #2c3e50;
+            color: white;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .test-section {
+            background: #34495e;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        .improvement {
+            background: #27ae60;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .old-way {
+            background: #e74c3c;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .new-way {
+            background: #3498db;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .feature-list {
+            background: #8e44ad;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .feature-list ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        .code {
+            background: #1e1e1e;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 10px 5px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover { background: #2980b9; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Difficulty Button Improvement</h1>
+        <p>The difficulty selection has been upgraded from a cycling button to a user-friendly dropdown menu!</p>
+        
+        <div class="improvement">
+            <h2>✅ Improvement Completed</h2>
+            <p><strong>Better User Experience:</strong> Players can now directly select their preferred difficulty instead of cycling through options.</p>
+        </div>
+        
+        <div class="test-section">
+            <h2>Before vs After</h2>
+            
+            <div class="old-way">
+                <h3>❌ Old Way (Cycling Button)</h3>
+                <p><strong>Problems:</strong></p>
+                <ul>
+                    <li>Had to click multiple times to reach desired difficulty</li>
+                    <li>Easy → Medium → Hard → Easy (cycle)</li>
+                    <li>No clear indication of all available options</li>
+                    <li>Inefficient for users who knew what they wanted</li>
+                </ul>
+                <div class="code">
+&lt;button onclick="changeDifficulty()"&gt;
+    Difficulty: &lt;span&gt;Easy&lt;/span&gt;
+&lt;/button&gt;
+
+// Old cycling logic
+function toggleDifficulty() {
+    currentDifficulty = (currentDifficulty + 1) % 3;
+}
+</div>
+            </div>
+            
+            <div class="new-way">
+                <h3>✅ New Way (Dropdown Menu)</h3>
+                <p><strong>Improvements:</strong></p>
+                <ul>
+                    <li>Single click to see all options</li>
+                    <li>Direct selection of any difficulty</li>
+                    <li>Clear visual indicators (🟢 Easy, 🟡 Medium, 🔴 Hard)</li>
+                    <li>Shows grid size and mine count for each option</li>
+                    <li>Active state highlighting</li>
+                    <li>Consistent with Settings dropdown design</li>
+                </ul>
+                <div class="code">
+&lt;div class="difficulty-dropdown"&gt;
+    &lt;button onclick="toggleDifficultyDropdown()"&gt;
+        Difficulty: &lt;span&gt;Easy&lt;/span&gt; ▼
+    &lt;/button&gt;
+    &lt;div class="difficulty-dropdown-menu"&gt;
+        &lt;div onclick="selectDifficulty('easy')"&gt;
+            🟢 Easy - 8×8 grid, 10 mines
+        &lt;/div&gt;
+        &lt;!-- ... more options --&gt;
+    &lt;/div&gt;
+&lt;/div&gt;
+
+// New direct selection
+function setDifficulty(difficultyName) {
+    const difficultyMap = {
+        'easy': 0, 'medium': 1, 'hard': 2
+    };
+    currentDifficulty = difficultyMap[difficultyName];
+}
+</div>
+            </div>
+        </div>
+        
+        <div class="feature-list">
+            <h2>🚀 New Features Added</h2>
+            <ul>
+                <li><strong>Visual Indicators:</strong> Color-coded difficulty levels (🟢🟡🔴)</li>
+                <li><strong>Detailed Information:</strong> Grid size and mine count shown for each difficulty</li>
+                <li><strong>Active State:</strong> Currently selected difficulty is highlighted</li>
+                <li><strong>Smooth Animation:</strong> Dropdown opens/closes with fade-in animation</li>
+                <li><strong>Arrow Rotation:</strong> Dropdown arrow rotates when opened</li>
+                <li><strong>Click Outside to Close:</strong> User-friendly interaction pattern</li>
+                <li><strong>Keyboard Accessible:</strong> Follows standard dropdown accessibility patterns</li>
+                <li><strong>Challenge Mode Integration:</strong> Properly disabled during active challenges</li>
+            </ul>
+        </div>
+        
+        <div class="test-section">
+            <h2>Technical Implementation</h2>
+            
+            <h3>CSS Enhancements</h3>
+            <div class="code">
+/* New dropdown styles */
+.difficulty-dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.difficulty-dropdown-menu {
+    position: absolute;
+    background: var(--cell-bg);
+    border-radius: 10px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(10px);
+    animation: fadeIn 0.2s ease;
+}
+
+.difficulty-option {
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.difficulty-option:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateX(3px);
+}
+
+.difficulty-option.active {
+    background: rgba(52, 152, 219, 0.2);
+    border-left: 3px solid #3498db;
+}
+</div>
+            
+            <h3>JavaScript Functions</h3>
+            <div class="code">
+// Toggle dropdown visibility
+function toggleDifficultyDropdown() {
+    const dropdown = document.getElementById('difficulty-dropdown');
+    const menu = document.getElementById('difficulty-dropdown-menu');
+    dropdown.classList.toggle('show');
+    menu.classList.toggle('show');
+}
+
+// Direct difficulty selection
+function selectDifficulty(difficulty) {
+    // Update UI
+    updateDifficultyDisplay(difficulty);
+    
+    // Update active state
+    updateActiveOption(difficulty);
+    
+    // Close dropdown
+    closeDropdown();
+    
+    // Apply difficulty change
+    window.setDifficulty(difficulty);
+}
+
+// New setDifficulty function in index.js
+function setDifficulty(difficultyName) {
+    const difficultyMap = {
+        'easy': 0, 'medium': 1, 'hard': 2
+    };
+    
+    if (difficultyMap.hasOwnProperty(difficultyName)) {
+        currentDifficulty = difficultyMap[difficultyName];
+        initializeGame();
+    }
+}
+</div>
+        </div>
+        
+        <div class="test-section">
+            <h2>Testing Instructions</h2>
+            <p>To test the new difficulty dropdown:</p>
+            <ol>
+                <li>Open the main game (index.html)</li>
+                <li>Look for the "Difficulty: Easy ▼" button</li>
+                <li>Click it to see the dropdown menu</li>
+                <li>Try selecting different difficulties directly</li>
+                <li>Verify the game board updates immediately</li>
+                <li>Test during a Challenge Mode (should be disabled)</li>
+                <li>Check that clicking outside closes the dropdown</li>
+            </ol>
+            
+            <button onclick="window.open('../index.html', '_blank')">🎮 Open Main Game</button>
+        </div>
+        
+        <div class="test-section">
+            <h2>Files Modified</h2>
+            <ul>
+                <li><strong>index.html</strong> - Added dropdown HTML structure, CSS styles, and JavaScript functions</li>
+                <li><strong>src/index.js</strong> - Added setDifficulty() function and exported it globally</li>
+            </ul>
+            
+            <h3>Backward Compatibility</h3>
+            <p>✅ The old toggleDifficulty() function is still available as a fallback, ensuring no breaking changes.</p>
+        </div>
+    </div>
+</body>
+</html>

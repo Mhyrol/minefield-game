@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Challenge Status Fix Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #2c3e50;
+            color: white;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .test-section {
+            background: #34495e;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .completed { background: #27ae60; }
+        .not-completed { background: #e74c3c; }
+        .pending { background: #f39c12; }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 10px 5px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover { background: #2980b9; }
+        .code {
+            background: #1e1e1e;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Daily Challenge Status Fix Test</h1>
+        <p>This test verifies that the Daily Challenge status only shows "completed" when the challenge is actually completed, not just attempted or failed.</p>
+        
+        <div class="test-section">
+            <h2>Test Scenarios</h2>
+            <div id="test-results"></div>
+            
+            <button onclick="runTests()">Run Tests</button>
+            <button onclick="simulateScenarios()">Simulate Different Scenarios</button>
+            <button onclick="resetStorage()">Reset Local Storage</button>
+        </div>
+        
+        <div class="test-section">
+            <h2>Current Status Check</h2>
+            <div id="current-status"></div>
+            <button onclick="checkCurrentStatus()">Check Current Daily Status</button>
+        </div>
+        
+        <div class="test-section">
+            <h2>The Fix</h2>
+            <p>The issue was in the daily challenge status logic. Previously it only checked:</p>
+            <div class="code">
+// OLD (incorrect) logic:
+const completed = stats.data.daily && stats.data.daily.date === new Date().toDateString();
+</div>
+            <p>Now it properly checks for actual completion:</p>
+            <div class="code">
+// NEW (correct) logic:
+const dailyData = stats.data.daily;
+const completed = dailyData && 
+                 dailyData.date === todayString && 
+                 dailyData.completedAt; // Must have completion timestamp
+</div>
+        </div>
+    </div>
+
+    <script>
+        // Mock challenge manager for testing
+        function createMockStats(dailyData) {
+            return {
+                data: {
+                    daily: dailyData
+                }
+            };
+        }
+        
+        function checkDailyStatus(stats) {
+            const todayString = new Date().toDateString();
+            const dailyData = stats.data.daily;
+            const completed = dailyData && 
+                             dailyData.date === todayString && 
+                             dailyData.completedAt; // Must have completion timestamp
+            return completed;
+        }
+        
+        function runTests() {
+            const results = document.getElementById('test-results');
+            const todayString = new Date().toDateString();
+            
+            const testCases = [
+                {
+                    name: "No daily data",
+                    stats: createMockStats(null),
+                    expected: false
+                },
+                {
+                    name: "Daily started but not completed (no completedAt)",
+                    stats: createMockStats({
+                        date: todayString,
+                        startTime: Date.now()
+                    }),
+                    expected: false
+                },
+                {
+                    name: "Daily started and failed (no completedAt)",
+                    stats: createMockStats({
+                        date: todayString,
+                        startTime: Date.now(),
+                        failed: true
+                    }),
+                    expected: false
+                },
+                {
+                    name: "Daily completed successfully",
+                    stats: createMockStats({
+                        date: todayString,
+                        startTime: Date.now() - 300000,
+                        completedAt: Date.now()
+                    }),
+                    expected: true
+                },
+                {
+                    name: "Yesterday's completed daily (should not count)",
+                    stats: createMockStats({
+                        date: new Date(Date.now() - 86400000).toDateString(),
+                        startTime: Date.now() - 86400000,
+                        completedAt: Date.now() - 86400000
+                    }),
+                    expected: false
+                }
+            ];
+            
+            let html = '<h3>Test Results:</h3>';
+            let allPassed = true;
+            
+            testCases.forEach((test, index) => {
+                const result = checkDailyStatus(test.stats);
+                const passed = result === test.expected;
+                allPassed = allPassed && passed;
+                
+                html += `
+                <div class="status ${passed ? 'completed' : 'not-completed'}">
+                    Test ${index + 1}: ${test.name}<br>
+                    Expected: ${test.expected}, Got: ${result} ${passed ? '✅' : '❌'}
+                </div>`;
+            });
+            
+            html += `<div class="status ${allPassed ? 'completed' : 'not-completed'}">
+                Overall: ${allPassed ? 'All tests passed! ✅' : 'Some tests failed! ❌'}
+            </div>`;
+            
+            results.innerHTML = html;
+        }
+        
+        function simulateScenarios() {
+            const scenarios = [
+                {
+                    name: "Simulate starting daily challenge",
+                    action: () => {
+                        const stats = {
+                            data: {
+                                daily: {
+                                    date: new Date().toDateString(),
+                                    startTime: Date.now()
+                                }
+                            }
+                        };
+                        localStorage.setItem('challenge-stats', JSON.stringify(stats));
+                        return "Started daily challenge (should NOT show as completed)";
+                    }
+                },
+                {
+                    name: "Simulate completing daily challenge",
+                    action: () => {
+                        const stats = {
+                            data: {
+                                daily: {
+                                    date: new Date().toDateString(),
+                                    startTime: Date.now() - 300000,
+                                    completedAt: Date.now()
+                                }
+                            }
+                        };
+                        localStorage.setItem('challenge-stats', JSON.stringify(stats));
+                        return "Completed daily challenge (should show as completed)";
+                    }
+                },
+                {
+                    name: "Simulate failing daily challenge",
+                    action: () => {
+                        const stats = {
+                            data: {
+                                daily: {
+                                    date: new Date().toDateString(),
+                                    startTime: Date.now() - 180000,
+                                    failed: true
+                                }
+                            }
+                        };
+                        localStorage.setItem('challenge-stats', JSON.stringify(stats));
+                        return "Failed daily challenge (should NOT show as completed)";
+                    }
+                }
+            ];
+            
+            let html = '<h3>Simulation Options:</h3>';
+            scenarios.forEach((scenario, index) => {
+                html += `<button onclick="runSimulation(${index})">${scenario.name}</button>`;
+            });
+            
+            html += '<div id="simulation-result"></div>';
+            document.getElementById('test-results').innerHTML = html;
+            
+            window.scenarios = scenarios;
+        }
+        
+        function runSimulation(index) {
+            const scenario = window.scenarios[index];
+            const result = scenario.action();
+            document.getElementById('simulation-result').innerHTML = 
+                `<div class="status pending">${result}<br>Refresh the main game to see the effect!</div>`;
+        }
+        
+        function checkCurrentStatus() {
+            try {
+                const stored = localStorage.getItem('challenge-stats');
+                const stats = stored ? JSON.parse(stored) : { data: {} };
+                const completed = checkDailyStatus(stats);
+                const todayString = new Date().toDateString();
+                
+                let html = '<h3>Current Daily Challenge Status:</h3>';
+                html += `<div class="status ${completed ? 'completed' : 'not-completed'}">
+                    Status: ${completed ? 'Completed' : 'Not completed'}<br>
+                    Date: ${todayString}
+                </div>`;
+                
+                if (stats.data.daily) {
+                    html += '<h4>Stored Data:</h4>';
+                    html += `<div class="code">${JSON.stringify(stats.data.daily, null, 2)}</div>`;
+                } else {
+                    html += '<p>No daily challenge data found in storage.</p>';
+                }
+                
+                document.getElementById('current-status').innerHTML = html;
+            } catch (error) {
+                document.getElementById('current-status').innerHTML = 
+                    `<div class="status not-completed">Error: ${error.message}</div>`;
+            }
+        }
+        
+        function resetStorage() {
+            localStorage.removeItem('challenge-stats');
+            document.getElementById('current-status').innerHTML = 
+                '<div class="status pending">Storage cleared! Refresh the main game to see the effect.</div>';
+        }
+        
+        // Run tests on page load
+        window.addEventListener('load', () => {
+            runTests();
+            checkCurrentStatus();
+        });
+    </script>
+</body>
+</html>

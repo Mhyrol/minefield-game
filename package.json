@@ -1,0 +1,23 @@
+{
+  "name": "minefield-game",
+  "version": "1.0.0",
+  "description": "A modern Minefield-type game with sound effects, hints, and customizable themes. Players reveal cells on a grid while avoiding mines.",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "start-node": "npx http-server -p 8000 -o",
+    "dev": "python -m http.server 8000",
+    "test": "echo \"Open tests/index.html in your browser to run unit tests\" && python -m http.server 8000",
+    "test-browser": "python -m http.server 8000 && echo \"Navigate to http://localhost:8000/tests/\""
+  },
+  "keywords": [
+    "minefield",
+    "game",
+    "javascript"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {}
+}

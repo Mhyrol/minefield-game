@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blind Mode Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+        }
+        
+        button {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            margin: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+        
+        .test-section {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .status-display {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #3498db;
+        }
+        
+        #game-board {
+            display: grid;
+            gap: 1px;
+            background: transparent;
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            margin: 20px auto;
+            width: fit-content;
+        }
+
+        .cell {
+            width: 25px;
+            height: 25px;
+            background: linear-gradient(145deg, #3498db, #2980b9);
+            border: 1px solid #34495e;
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+            color: white;
+        }
+
+        .cell:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .cell.revealed {
+            background: linear-gradient(145deg, #ecf0f1, #bdc3c7);
+            color: #2c3e50;
+            border-color: #95a5a6;
+            cursor: default;
+        }
+
+        .cell.mine {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .cell.flagged {
+            background: linear-gradient(145deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .cell.blind-hidden {
+            background: linear-gradient(145deg, #2c3e50, #34495e);
+            color: #7f8c8d;
+            cursor: not-allowed;
+        }
+
+        .cell.blind-hidden:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .cell.number-1 { color: #3498db; }
+        .cell.number-2 { color: #27ae60; }
+        .cell.number-3 { color: #e74c3c; }
+        .cell.number-4 { color: #8e44ad; }
+        .cell.number-5 { color: #f39c12; }
+        .cell.number-6 { color: #e91e63; }
+        .cell.number-7 { color: #2c3e50; }
+        .cell.number-8 { color: #34495e; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>👁️ Blind Mode Test</h1>
+        <p>Testing the Blind Mode functionality with different visibility radii.</p>
+        
+        <div class="test-section">
+            <h3>🎮 Test Controls</h3>
+            <button onclick="testBlindMode(2)">🔍 Peek Mode (Radius 2)</button>
+            <button onclick="testBlindMode(1)">😑 Squint Mode (Radius 1)</button>
+            <button onclick="testBlindMode(1)">😵 Blind Mode (Radius 1)</button>
+            <button onclick="testNormalMode()">👀 Normal Mode</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>📊 Game Info</h3>
+            <div class="status-display" id="game-status">
+                Ready for testing
+            </div>
+            <div class="status-display" id="blind-info">
+                <strong>Blind Mode:</strong> <span id="blind-status">Disabled</span><br>
+                <strong>Visibility Radius:</strong> <span id="visibility-radius">N/A</span>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🎯 Game Board</h3>
+            <div id="game-board"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>✅ Expected Behavior</h3>
+            <ul>
+                <li><strong>Initial State:</strong> Only center area should be visible</li>
+                <li><strong>Hidden Cells:</strong> Should show as dark gray and unclickable</li>
+                <li><strong>Visible Area:</strong> Should expand when you reveal cells</li>
+                <li><strong>Radius 2:</strong> Shows 5x5 area around revealed cells</li>
+                <li><strong>Radius 1:</strong> Shows 3x3 area around revealed cells</li>
+            </ul>
+        </div>
+    </div>
+    
+    <!-- Include necessary game scripts -->
+    <script src="src/game/cell.js"></script>
+    <script src="src/game/minefield.js"></script>
+    <script src="src/ui/renderer.js"></script>
+    
+    <script>
+        let testMinefield = null;
+        
+        // Mock minefield for testing
+        function createTestMinefield(width = 10, height = 10, mines = 10) {
+            const minefield = new window.Minefield(width, height, mines);
+            minefield.initialize();
+            return minefield;
+        }
+        
+        function testBlindMode(radius) {
+            updateStatus(`Testing Blind Mode with radius ${radius}...`);
+            
+            // Create test minefield
+            testMinefield = createTestMinefield(10, 10, 10);
+            
+            // Enable blind mode
+            testMinefield.blindMode = true;
+            testMinefield.visibilityRadius = radius;
+            
+            // Update info display
+            document.getElementById('blind-status').textContent = 'Enabled';
+            document.getElementById('visibility-radius').textContent = radius;
+            
+            // Render the board
+            if (window.render) {
+                window.render(testMinefield);
+                updateStatus(`✅ Blind Mode enabled with radius ${radius}`);
+            } else {
+                updateStatus('❌ Render function not available');
+            }
+        }
+        
+        function testNormalMode() {
+            updateStatus('Testing Normal Mode...');
+            
+            // Create test minefield
+            testMinefield = createTestMinefield(10, 10, 10);
+            
+            // Disable blind mode
+            testMinefield.blindMode = false;
+            testMinefield.visibilityRadius = undefined;
+            
+            // Update info display
+            document.getElementById('blind-status').textContent = 'Disabled';
+            document.getElementById('visibility-radius').textContent = 'N/A';
+            
+            // Render the board
+            if (window.render) {
+                window.render(testMinefield);
+                updateStatus('✅ Normal Mode enabled');
+            } else {
+                updateStatus('❌ Render function not available');
+            }
+        }
+        
+        function updateStatus(message) {
+            document.getElementById('game-status').textContent = message;
+        }
+        
+        // Add click functionality to test revealing
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('cell') && testMinefield) {
+                const boardElement = document.getElementById('game-board');
+                const cells = Array.from(boardElement.children);
+                const cellIndex = cells.indexOf(e.target);
+                
+                if (cellIndex >= 0) {
+                    const row = Math.floor(cellIndex / testMinefield.width);
+                    const col = cellIndex % testMinefield.width;
+                    
+                    if (!e.target.classList.contains('blind-hidden')) {
+                        // Reveal the cell
+                        testMinefield.cells[row][col].isRevealed = true;
+                        
+                        // Re-render to show expanded visibility
+                        if (window.render && testMinefield.blindMode) {
+                            window.render(testMinefield);
+                            updateStatus(`Revealed cell at (${row}, ${col}) - visibility expanded`);
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateStatus('Blind Mode test ready - click buttons to test');
+        });
+    </script>
+</body>
+</html>

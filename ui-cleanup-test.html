@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UI Cleanup Test - Conditional Counter Display</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f0f0f0;
+        }
+        .test-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .test-step {
+            margin: 10px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-left: 4px solid #007bff;
+            border-radius: 4px;
+        }
+        .test-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .success {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .info {
+            color: #17a2b8;
+            font-weight: bold;
+        }
+        #game-frame {
+            width: 100%;
+            height: 600px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧹 UI Cleanup Test - Conditional Counter Display</h1>
+        <p><strong>Improvement:</strong> Hint and Undo counters now only show when those features are enabled.</p>
+        
+        <div class="test-step">
+            <h3>🎯 Test Instructions:</h3>
+            <ol>
+                <li><strong>Open Game:</strong> Use the game frame below or click "Open Game"</li>
+                <li><strong>Check Initial State:</strong> Should show Mines, Time, Hints, and Undos counters</li>
+                <li><strong>Open Settings:</strong> Click ⚙️ Settings button</li>
+                <li><strong>Disable Hints:</strong> Toggle hints to OFF</li>
+                <li><span class="success">✅ EXPECTED:</span> "Hints: 3" counter should disappear from the top</li>
+                <li><strong>Disable Undos:</strong> Toggle undos to OFF</li>
+                <li><span class="success">✅ EXPECTED:</span> "Undos: 3" counter should disappear from the top</li>
+                <li><strong>Re-enable Features:</strong> Turn hints and undos back ON</li>
+                <li><span class="success">✅ EXPECTED:</span> Counters should reappear</li>
+            </ol>
+        </div>
+
+        <div class="test-step">
+            <h3>🎨 UI Improvements Made:</h3>
+            <ul>
+                <li><strong>Conditional Display:</strong> Hint/Undo counters only show when features are enabled</li>
+                <li><strong>Flexbox Layout:</strong> Game info section uses flexbox for better spacing</li>
+                <li><strong>Automatic Adjustment:</strong> Remaining counters center properly when others are hidden</li>
+                <li><strong>Cleaner Interface:</strong> No more confusing disabled feature indicators</li>
+                <li><strong>Responsive Design:</strong> Counters wrap on smaller screens</li>
+            </ul>
+        </div>
+
+        <div class="test-step">
+            <h3>🔧 Technical Details:</h3>
+            <p><span class="info">Changes made:</span></p>
+            <ul>
+                <li>Added IDs to hint and undo counter displays</li>
+                <li>Enhanced <code>featureToggleManager.updateUI()</code> to control counter visibility</li>
+                <li>Updated game-info section to use flexbox with gap spacing</li>
+                <li>Integrated counter hiding with existing feature toggle system</li>
+                <li>Ensured proper initialization during game startup</li>
+            </ul>
+        </div>
+
+        <button class="test-button" onclick="openGame()">🎮 Open Game in New Window</button>
+        <button class="test-button" onclick="showBefore()">📸 Show Before/After Comparison</button>
+    </div>
+
+    <div class="test-container">
+        <h3>Live Test Game:</h3>
+        <iframe id="game-frame" src="index.html"></iframe>
+    </div>
+
+    <div class="test-container" id="comparison" style="display: none;">
+        <h3>Before vs After Comparison:</h3>
+        
+        <h4>❌ BEFORE (Cluttered):</h4>
+        <div style="background: #333; color: white; padding: 10px; border-radius: 5px; font-family: monospace;">
+            Mines: 10 | Time: 00:00 | Hints: 3 | Undos: 3
+            <br><em>(All counters always visible, even when features disabled)</em>
+        </div>
+        
+        <h4>✅ AFTER (Clean):</h4>
+        <div style="background: #333; color: white; padding: 10px; border-radius: 5px; font-family: monospace;">
+            <strong>With Hints & Undos ON:</strong><br>
+            Mines: 10 | Time: 00:00 | Hints: 3 | Undos: 3
+            <br><br>
+            <strong>With Hints & Undos OFF:</strong><br>
+            Mines: 10 | Time: 00:00
+            <br><em>(Only relevant counters shown, clean and centered)</em>
+        </div>
+    </div>
+
+    <script>
+        function openGame() {
+            window.open('index.html', '_blank', 'width=1200,height=800');
+        }
+
+        function showBefore() {
+            const comparison = document.getElementById('comparison');
+            if (comparison.style.display === 'none') {
+                comparison.style.display = 'block';
+            } else {
+                comparison.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
